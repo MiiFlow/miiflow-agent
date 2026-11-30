@@ -2618,20 +2618,20 @@ test = ["google-genai (>=2.0.0)", "opentelemetry-sdk"]
 
 [[package]]
 name = "openinference-instrumentation-openai"
-version = "0.1.75"
+version = "0.1.77"
 description = "OpenInference OpenAI Instrumentation"
 optional = true
 python-versions = "<3.16,>=3.10"
 groups = ["main"]
 markers = "extra == \"all\" or extra == \"observability\""
 files = [
-    {file = "openinference_instrumentation_openai-0.1.75-py3-none-any.whl", hash = "sha256:af2c67bd8eee950334cb6fc4c684677f1a8621d339ff720d4decdda1a417d560"},
-    {file = "openinference_instrumentation_openai-0.1.75.tar.gz", hash = "sha256:36d1f9248f12eca2a694592dabb52dce22d6274590fda5387e3730dfb3aedda8"},
+    {file = "openinference_instrumentation_openai-0.1.77-py3-none-any.whl", hash = "sha256:9ed63a20336ce1e3578addf495b3355ef316fae4d0d914893e69c3e04a3163e0"},
+    {file = "openinference_instrumentation_openai-0.1.77.tar.gz", hash = "sha256:fa92e43e86fba032a3d5747499cc1f3f479b5eeee1e75345bcbf985fb6cda7eb"},
 ]
 
 [package.dependencies]
 anyio = ">=3.5.0"
-openinference-instrumentation = ">=0.1.79"
+openinference-instrumentation = ">=0.1.82"
 openinference-semantic-conventions = ">=0.1.46"
 opentelemetry-api = "*"
 opentelemetry-instrumentation = "*"

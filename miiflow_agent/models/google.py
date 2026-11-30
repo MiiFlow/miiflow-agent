@@ -121,15 +121,21 @@ _NO_SAMPLING_PARAMS = {
 #
 # Two things about it that a flat ModelConfig cannot say, both of which the
 # entry's description repeats for the reader who never gets here:
-#   * ITS PRICE STEPS UP ON DECEMBER 1, 2026. $2/$10 per 1M input/output with
-#     cached input at $0.10 runs through November 30, 2026; from December 1 the
-#     rates are $4/$20 with cached input at $0.20. The hints below are the
-#     introductory tier, so an audit after November 30 must double all three or
-#     every Argon request bills at half cost. Note the MECHANISM differs by
-#     platform and only the first-party rate is what this catalog serves: on the
-#     Gemini API it is introductory pricing (the $2 is the price), while Vertex
-#     bills the $4 list rate and returns 50% as credits, so a Vertex-sourced
-#     invoice will not show $2 per 1M at all.
+#   * ITS PRICE STEPPED UP ON DECEMBER 1, 2026, AND THE STEP-UP IS ALREADY
+#     APPLIED. $2/$10 per 1M input/output with cached input at $0.10 ran through
+#     November 30, 2026; from December 1 the rates are $4/$20 with cached input
+#     at $0.20, and the November 30, 2026 audit wrote those figures into the
+#     hints below for this model and for Carbon. DO NOT DOUBLE THEM AGAIN: the
+#     instruction this bullet used to carry ("an audit after November 30 must
+#     double all three") has been DISCHARGED, and acting on it a second time
+#     would bill Argon and Carbon at $8/$40. The remaining caveat runs the other
+#     way — the hints are standard rates, so a cost reconstructed for traffic
+#     dated on or before November 30, 2026 must HALVE them. Note the MECHANISM
+#     differed by platform while the promotion ran, and only the first-party rate
+#     is what this catalog serves: on the Gemini API it was introductory pricing
+#     (the $2 was the price), while Vertex billed the $4 list rate and returned
+#     50% as credits, so a Vertex-sourced invoice for that period will not show
+#     $2 per 1M at all.
 #   * MAX OUTPUT IS THREE NUMBERS, and the one this catalog carries is the
 #     SMALLEST. A non-streaming direct-HTTP request returns at most 32,768
 #     output tokens — down from 65,536 on Gemini 3.x, and what Argon's own
@@ -244,13 +250,16 @@ _NO_SAMPLING_PARAMS = {
 # model: Gemini 4 Carbon shipped in that window but is Fairwind-gated, and is
 # excluded with its reasoning and its re-check trigger recorded above. Argon
 # remains the frontier model a paid API key can reach.
-# TWO DATED PRICE STEP-UPS ARE PENDING IN THIS FILE: Argon's $2/$10/$0.10
-# becomes $4/$20/$0.20 on December 1, 2026, and the Flash tier's introductory
-# rate doubles a month after that on January 1, 2027. An audit that runs after
-# either date and changes nothing here leaves every affected request billing at
-# half its real cost. How far out each one is, and which date in this file is
-# nearest, is stated once in the dated block below rather than here, so the two
-# places cannot drift apart.
+# ONE DATED PRICE STEP-UP IS STILL PENDING IN THIS FILE, down from two. Argon's
+# and Carbon's $2/$10/$0.10 became $4/$20/$0.20 on December 1, 2026 and IS
+# APPLIED (November 30, 2026 audit) — that one is DONE and must not be applied
+# twice. What remains is the Flash tier's introductory rate (3.8 Flash and 3.6
+# Flash), which doubles from $0.75/$3.75 to $1.50/$7.50 on January 1, 2027 and
+# is NOT yet applied. An audit that runs after that date and changes nothing
+# there leaves every affected request billing at half its real cost; an audit
+# that re-applies the December 1 step-up bills Argon and Carbon at double.
+# How far out the remaining one is is stated once in the dated block below
+# rather than here, so the two places cannot drift apart.
 # The NOVEMBER 2, 2026 audit found no new callable model, no price change, and
 # no change to any model's availability, deprecation or retirement status. It
 # DID run the Carbon re-check this file asked for on the Argon precedent, and
@@ -378,6 +387,8 @@ _NO_SAMPLING_PARAMS = {
 # DECEMBER 1 IS STILL THE NEAREST DATE AFFECTING A CATALOGUED ENTRY, now 22 days
 # out: Argon's $2/$10/$0.10 becomes $4/$20/$0.20, and an audit that runs after
 # it without doubling all three leaves every Argon request billing at half cost.
+# [DISCHARGED at the November 30, 2026 audit — the doubling this paragraph asks
+# for is APPLIED. Do not act on it again; see the November 30 block below.]
 # The Flash tier's January 1, 2027 step-up is 53 days out. The two November
 # dates written into this file remain not-ours — November 17 retires preview
 # TTS and Live models that are not catalogued, and November 19 retires
@@ -458,7 +469,9 @@ _NO_SAMPLING_PARAMS = {
 # DECEMBER 1 IS STILL THE NEAREST DATE AFFECTING A CATALOGUED ENTRY, now 15 days
 # out, and it now affects TWO entries rather than one: Argon AND Carbon both go
 # from $2/$10/$0.10 to $4/$20/$0.20 that day. An audit that runs after it must
-# double all three hints on BOTH, not just on Argon. The Flash tier's January 1,
+# double all three hints on BOTH, not just on Argon.
+# [DISCHARGED at the November 30, 2026 audit — both entries carry $4/$20/$0.20
+# now. Do not act on this paragraph again; see the November 30 block below.] The Flash tier's January 1,
 # 2027 step-up is 46 days out and covers gemini-3.8-flash and gemini-3.6-flash
 # but NOT gemini-4-hydrogen. November 17 (preview TTS and Live shutdowns, one
 # day out) and November 19 (gemini-3.6-flash leaving the Agent Platform only)
@@ -507,14 +520,79 @@ _NO_SAMPLING_PARAMS = {
 # real it affects long decode, not that path. Re-check against a first-party
 # table when one is reachable.
 #
-# WHAT DID NOT CHANGE at this audit: no price moved on any previously
-# catalogued model, no catalogued model gained a deprecation or retirement
-# date, and Google has announced nothing against Carbon, Hydrogen, Argon or the
-# 3.x entries alongside this release. December 1, 2026 is still the nearest
-# date affecting catalogued entries — now 8 days out — and it still affects
-# Argon AND Carbon only, NOT Neon and NOT Hydrogen, both of which are on
-# standard rates. The Flash tier's January 1, 2027 step-up (3.8 Flash and
-# 3.6 Flash) is 39 days out.
+# WHAT DID NOT CHANGE at the November 23, 2026 audit: no price moved on any
+# previously catalogued model, no catalogued model gained a deprecation or
+# retirement date, and Google has announced nothing against Carbon, Hydrogen,
+# Argon or the 3.x entries alongside this release.
+#
+# NOVEMBER 30, 2026 AUDIT — THE DECEMBER 1 STEP-UP IS NOW APPLIED, and it is
+# the only change here. Gemini 4 Carbon and Gemini 4 Argon left introductory
+# pricing: both go from $2/$10 with $0.10 cache reads to $4/$20 with $0.20
+# cache reads, effective December 1, 2026, and both entries' hints now carry
+# the POST-STEP-UP STANDARD TIER. This inverts the direction of the file's
+# standing caveat — for five audits the hints were the introductory tier and
+# costing *after* the date doubled them; from now on the hints are standard and
+# costing traffic dated ON OR BEFORE NOVEMBER 30, 2026 must HALVE them.
+#
+# The step-up was applied on November 30 rather than December 1 because this
+# catalog's audits are not daily and the alternative was shipping a known
+# under-price: the rate is correct from December 1 onward and is wrong only for
+# traffic billed in the remaining hours of November 30, 2026. A reader
+# reconstructing a cost inside that window must use the introductory figures
+# recorded in both entries' descriptions, not these hints.
+#
+# WHEN THESE RATES ACTUALLY GO LIVE IS A DEPLOY QUESTION, NOT A CALENDAR ONE,
+# and that is the one thing to understand before merging a change to them.
+# `server/build.sh` runs `manage.py load_llm_models` on every deploy, which
+# writes these hints into `finance.PricingConfig`, and PricingConfig has NO
+# effective-from column — a usage record bills against whatever row is active
+# when it is recorded. So these figures take effect WHEN THIS LANDS, not on
+# December 1. Landing before then over-bills Carbon and Argon 2x for the rest of
+# November 30 (credit_cost also recomputes 4 -> 8); landing after is correct.
+# Google publishes the two dates but NO TIMEZONE for the switch — the only
+# Pacific Time commitment in its API docs is the daily quota reset, which is a
+# quota boundary and not a billing one — so the earliest unambiguously safe
+# deploy is after midnight PT on December 1, 2026 (08:00 UTC), not midnight UTC.
+#
+# THE REAL GUARD AGAINST A SECOND DOUBLING IS NOT THIS PROSE. It is the pinned
+# assertions in `tests/models/test_google_models.py`, which require exactly
+# (4.0, 20.0) and 0.20 on both entries: a re-applied step-up fails CI. The
+# discharge markers scattered through the dated blocks above are a courtesy to
+# the reader, not the mechanism — do not rely on them alone.
+#
+# SYSTEMIC FOLLOW-UP, NOT FIXED HERE AND WORTH TRACKING: this catalog cannot
+# express WHEN a rate starts, so every dated step-up can only be applied early
+# (over-billing) or late (under-billing), with the timing enforced by nothing
+# but when someone merges. The fix is an effective-dated rate on ModelConfig —
+# a (effective_from, rates) schedule — honoured by ImportLLMModelsFromProviders
+# or by the PricingConfig lookup, so the date rather than the deploy decides.
+# The next occasion is the Flash tier on January 1, 2027. Raised on the review
+# of this change and deliberately not bundled into a data update.
+#
+# TWO CONSEQUENCES THAT ARE NOT PRICE FIELDS and are the likeliest thing to be
+# got wrong from here:
+#   1. NEON IS NOW THE CHEAPER MID TIER. Its $3/$15 never moved, but it was
+#      ABOVE Carbon's introductory $2/$10 and is BELOW Carbon's standard
+#      $4/$20. Every comparison in the Carbon and Neon entries that read
+#      "Neon costs more" was true only through November 30, 2026.
+#   2. GEMINI 3.1 PRO IS NOW CHEAPER THAN ARGON on both columns up to 200K
+#      prompts ($2/$12 against $4/$20), where Argon's introductory rate used
+#      to undercut it on output. That entry's "keep it pinned" rationale
+#      gained a real cost argument it did not have before and its description
+#      has been corrected accordingly — this was a live mispricing claim in
+#      the file, not just stale prose.
+#
+# WHAT DID NOT MOVE on December 1: Neon and Hydrogen are on standard rates with
+# no announced step-up, ever. The Flash tier's step-up (3.8 Flash and 3.6
+# Flash, $0.75/$3.75 to $1.50/$7.50) is a SEPARATE, LATER event on January 1,
+# 2027 — 32 days out and NOT yet applied, so the next audit to touch this file
+# before then must not fold the two together. No catalogued model gained a
+# deprecation or retirement date at this audit, no new Gemini model shipped
+# between November 23 and November 30, 2026, and the Gemini API deprecations
+# page still shows no shutdown date for 3.5 Flash-Lite, 3.8 Flash or 3.6 Flash.
+# The one dated event that PASSED in that week is 3.6 Flash's November 19, 2026
+# Gemini Enterprise Agent Platform retirement, which never governed the Gemini
+# API and so does not remove the entry; see that entry's description.
 #
 # STILL DELIBERATELY ABSENT: no Neon cyber-permissive variant has surfaced, but
 # if one does it gets the same treatment as `gemini-4-carbon-cyber-permissive`
@@ -547,7 +625,7 @@ GOOGLE_MODELS: Dict[str, ModelConfig] = {
     "gemini-4-carbon": ModelConfig(
         model_identifier="models/gemini-4-carbon",
         name="gemini-4-carbon",
-        description="Google's frontier model and the strongest thing in this catalog (announced October 28, 2026, generally available on the paid Gemini API November 10, 2026), built for coding and cybersecurity. It displaces Gemini 4 Argon as the model to pick for hard reasoning, long-horizon agentic work and coding; keep Argon for pinned workloads, Gemini 4 Neon for work that wants most of this model's reasoning with fewer output tokens, and Gemini 4 Hydrogen for latency- and cost-sensitive volume. It is no longer Google's newest model — Hydrogen shipped November 12 and Neon, which is derived from this model, on November 18, 2026 — but it is still the strongest thing in this catalog. NOTE THE PRICE ORDER INVERTS ON DECEMBER 1, 2026: Neon's standard $3/$15 is above this model's introductory $2/$10 today and below the $4/$20 it steps up to, so from that date the frontier model is the expensive one again and Neon becomes the cheaper mid tier. FOUR AUDITS CARRIED IT AS UNCALLABLE — launch access was Google's Fairwind programme and US government pre-release testers only — and that gate has now opened exactly as the Argon precedent predicted. It is PAID-TIER ONLY: there is no Gemini API free tier for it, unlike Hydrogen. PRICING IS INTRODUCTORY AND STEPS UP, on the same date as Argon's: $2/$10 per 1M input/output tokens with cached input at $0.10 through November 30, 2026, then $4/$20 with cached input at $0.20 from December 1, 2026 — the hints here are the introductory tier, so costing after that date doubles. 1M token context window shared by input, thinking AND output. Max output follows Argon's three-number shape and this catalog carries the smallest for the same reason: 32,768 on a non-streaming direct-HTTP request, 65,536 when streaming, and 1,048,576 only through long decode, where max_output_tokens is set above the cap and `continuation_token` is followed across requests. This client's non-streaming path is a direct HTTP POST, so 32,768 is the ceiling a plain call here reaches. Thinking depth is thinking_level (LOW/MEDIUM/HIGH, default MEDIUM); `minimal`, `xhigh` and `max` all 400, and thinking_budget is a hard 400 rather than ignored, as on Argon. Sampling parameters are accepted and silently ignored. Structured outputs, function calling and multimodal (text, image, video, audio, PDF) input are supported; context caching is implicit only. A `gemini-4-carbon-cyber-permissive` variant exists at the post-introductory $4/$20 with thinking defaulting to HIGH, but it is Fairwind-gated and is deliberately not catalogued here.",
+        description="Google's frontier model and the strongest thing in this catalog (announced October 28, 2026, generally available on the paid Gemini API November 10, 2026), built for coding and cybersecurity. It displaces Gemini 4 Argon as the model to pick for hard reasoning, long-horizon agentic work and coding; keep Argon for pinned workloads, Gemini 4 Neon for work that wants most of this model's reasoning with fewer output tokens, and Gemini 4 Hydrogen for latency- and cost-sensitive volume. It is no longer Google's newest model — Hydrogen shipped November 12 and Neon, which is derived from this model, on November 18, 2026 — but it is still the strongest thing in this catalog. THE PRICE ORDER INVERTS ON DECEMBER 1, 2026, and the hints here are already on the far side of it: Neon's standard $3/$15 sits above this model's introductory $2/$10 through November 30, 2026 and below the $4/$20 standard rate it steps up to on December 1, so from that date the frontier model is the expensive one again and Neon is the cheaper mid tier. FOUR AUDITS CARRIED IT AS UNCALLABLE — launch access was Google's Fairwind programme and US government pre-release testers only — and that gate has now opened exactly as the Argon precedent predicted. It is PAID-TIER ONLY: there is no Gemini API free tier for it, unlike Hydrogen. PRICING STEPS UP TO THE STANDARD TIER ON DECEMBER 1, 2026, on the same date as Argon's: the introductory $2/$10 per 1M input/output tokens with cached input at $0.10 runs through November 30, 2026, and from December 1, 2026 the standard rate is $4/$20 with cached input at $0.20. THE HINTS HERE ALREADY CARRY THE POST-STEP-UP STANDARD TIER, written one day ahead of the date so the catalog is not left under-priced between audits. That is the reverse of the trap earlier audits carried: reconstructing a cost for traffic dated on or before November 30, 2026 must HALVE them rather than use them as-is, and the five audits that carried the introductory figures are why that caveat is spelled out rather than assumed. Google publishes the two dates but NO TIMEZONE for the switch; the only Pacific Time commitment in its API docs is the daily quota reset, so the earliest unambiguously safe moment for these rates to be live is after midnight PT on December 1, 2026 (08:00 UTC), not midnight UTC. 1M token context window shared by input, thinking AND output. Max output follows Argon's three-number shape and this catalog carries the smallest for the same reason: 32,768 on a non-streaming direct-HTTP request, 65,536 when streaming, and 1,048,576 only through long decode, where max_output_tokens is set above the cap and `continuation_token` is followed across requests. This client's non-streaming path is a direct HTTP POST, so 32,768 is the ceiling a plain call here reaches. Thinking depth is thinking_level (LOW/MEDIUM/HIGH, default MEDIUM); `minimal`, `xhigh` and `max` all 400, and thinking_budget is a hard 400 rather than ignored, as on Argon. Sampling parameters are accepted and silently ignored. Structured outputs, function calling and multimodal (text, image, video, audio, PDF) input are supported; context caching is implicit only. A `gemini-4-carbon-cyber-permissive` variant exists at the same standard $4/$20 — it was always priced at the post-introductory rate, so the step-up closes the gap between the two rather than moving it — with thinking defaulting to HIGH, but it is Fairwind-gated and is deliberately not catalogued here.",
         support_images=True,
         support_files=True,
         support_streaming=True,
@@ -562,14 +640,20 @@ GOOGLE_MODELS: Dict[str, ModelConfig] = {
         maximum_output_tokens=32768,
         token_param_name="max_output_tokens",
         supports_temperature=False,
-        input_cost_hint=2.0,
-        output_cost_hint=10.0,
-        cache_read_cost_hint=0.10,  # 0.05x input; $0.20 from December 1, 2026
+        # STANDARD tier, effective December 1, 2026. The introductory $2/$10
+        # with $0.10 cache reads ran through November 30, 2026; costing traffic
+        # dated on or before that date must halve these. Written at the
+        # November 30, 2026 audit, one day ahead of the date, so that the
+        # catalog is not left under-priced in the gap between audits — see the
+        # dated block above GOOGLE_MODELS for why, and for the one-day caveat.
+        input_cost_hint=4.0,
+        output_cost_hint=20.0,
+        cache_read_cost_hint=0.20,  # 0.05x input; $0.10 through November 30, 2026
     ),
     "gemini-4-neon": ModelConfig(
         model_identifier="models/gemini-4-neon",
         name="gemini-4-neon",
-        description="Google's newest model (released November 18, 2026, generally available with no preview period) and the Gemini 4 MID TIER: it sits between Carbon and Hydrogen, not above or below the pair — Google describes it as finishing faster with fewer output tokens than Carbon while handling harder reasoning than Hydrogen. Derived from Gemini 4 Carbon. It is NOT the capability ceiling: Carbon still is, and hard long-horizon work belongs there. THE PRICE COMPARISON AGAINST CARBON FLIPS ON DECEMBER 1, 2026 and this is the single thing most likely to be got wrong here: $3/$15 per 1M input/output tokens (output includes thinking tokens) with cached input at $0.15 is MORE expensive than Carbon's introductory $2/$10 today, and CHEAPER than the $4/$20 Carbon steps up to on December 1 — so \"the mid tier is cheaper than the frontier model\" is FALSE through November 30, 2026 and TRUE from December 1, 2026, without any price moving on this entry. These rates are STANDARD: no introductory period, no announced step-up, and NO long-context surcharge — flat across the full window, so unlike the OpenAI catalog there is no threshold to re-cost past. Cached input is 0.05x input, the same ratio as Carbon, Argon and Hydrogen. PAID TIER ONLY: Google's pricing page states plainly that Neon is not available on the Free tier, so Hydrogen remains the only Gemini 4 model with one. 1M token context window (1,048,576) shared by input, thinking AND output. TWO DEPARTURES FROM THE CARBON IT IS DERIVED FROM, and both follow HYDROGEN instead, which is the opposite of what the lineage suggests. First, thinking depth is thinking_level with FOUR levels — LOW/MEDIUM/HIGH/XHIGH, default HIGH — where Carbon documents three defaulting to MEDIUM and 400s on `xhigh`; so an effort sweep ported from Carbon under-uses this scale, one ported to Carbon fails, and a request that omits the level thinks harder and costs more here than the same request on Carbon. `minimal` is a 400. Second, max output is 65,536 on a plain non-streaming request rather than Carbon's 32,768 — THIS FIGURE IS CONTESTED: most sources give 65,536 as the default synchronous cap and one quotes Google's Agent Platform guide saying the limit is settable between 32,768 and 1,048,576 with 1,048,576 the default. 65,536 is carried because it is both the majority figure and this catalog's convention (the ceiling one plain non-streaming POST reaches, which is the path this client's `chat()` takes); if the 1,048,576 default is real it governs long decode, not that path. Sampling parameters are accepted and silently ignored. Structured outputs, function calling and multimodal (text, image, video, audio, PDF) input are supported; context caching is implicit only, with a 4,096-token minimum and no explicit cache to pin. Google has announced no deprecation for Carbon, Hydrogen or Argon alongside this release.",
+        description="Google's newest model (released November 18, 2026, generally available with no preview period) and the Gemini 4 MID TIER: it sits between Carbon and Hydrogen, not above or below the pair — Google describes it as finishing faster with fewer output tokens than Carbon while handling harder reasoning than Hydrogen. Derived from Gemini 4 Carbon. It is NOT the capability ceiling: Carbon still is, and hard long-horizon work belongs there. THE PRICE COMPARISON AGAINST CARBON FLIPS ON DECEMBER 1, 2026 and this is the single thing most likely to be got wrong here: $3/$15 per 1M input/output tokens (output includes thinking tokens) with cached input at $0.15 is MORE expensive than Carbon's introductory $2/$10 through November 30, 2026, and CHEAPER than the $4/$20 standard rate Carbon steps up to — so \"the mid tier is cheaper than the frontier model\" is FALSE through November 30, 2026 and TRUE from December 1, 2026, WITHOUT ANY PRICE EVER MOVING ON THIS ENTRY. Carbon moves; this does not. These rates are STANDARD: no introductory period, no announced step-up, and NO long-context surcharge — flat across the full window, so unlike the OpenAI catalog there is no threshold to re-cost past. Cached input is 0.05x input, the same ratio as Carbon, Argon and Hydrogen. PAID TIER ONLY: Google's pricing page states plainly that Neon is not available on the Free tier, so Hydrogen remains the only Gemini 4 model with one. 1M token context window (1,048,576) shared by input, thinking AND output. TWO DEPARTURES FROM THE CARBON IT IS DERIVED FROM, and both follow HYDROGEN instead, which is the opposite of what the lineage suggests. First, thinking depth is thinking_level with FOUR levels — LOW/MEDIUM/HIGH/XHIGH, default HIGH — where Carbon documents three defaulting to MEDIUM and 400s on `xhigh`; so an effort sweep ported from Carbon under-uses this scale, one ported to Carbon fails, and a request that omits the level thinks harder here than the same request on Carbon. THAT IS A TOKEN-COUNT STATEMENT, NOT A DOLLAR ONE, and the two part company on December 1, 2026: from that date a default-effort request emits more billable output tokens here than on Carbon, but each one is cheaper ($15 per 1M against Carbon's $20), so which request costs more money depends on how much the extra thinking adds. Through November 30 the two point the same way and the distinction does not matter. `minimal` is a 400. Second, max output is 65,536 on a plain non-streaming request rather than Carbon's 32,768 — THIS FIGURE IS CONTESTED: most sources give 65,536 as the default synchronous cap and one quotes Google's Agent Platform guide saying the limit is settable between 32,768 and 1,048,576 with 1,048,576 the default. 65,536 is carried because it is both the majority figure and this catalog's convention (the ceiling one plain non-streaming POST reaches, which is the path this client's `chat()` takes); if the 1,048,576 default is real it governs long decode, not that path. Sampling parameters are accepted and silently ignored. Structured outputs, function calling and multimodal (text, image, video, audio, PDF) input are supported; context caching is implicit only, with a 4,096-token minimum and no explicit cache to pin. Google has announced no deprecation for Carbon, Hydrogen or Argon alongside this release.",
         support_images=True,
         support_files=True,
         support_streaming=True,
@@ -587,15 +671,17 @@ GOOGLE_MODELS: Dict[str, ModelConfig] = {
         supports_temperature=False,
         input_cost_hint=3.0,
         output_cost_hint=15.0,
-        # 0.05x input. STANDARD rate: no step-up, unlike Argon and Carbon
-        # (December 1, 2026) and the 3.x Flash tier (January 1, 2027), so the
-        # audit that doubles those dated rates must leave this entry alone.
+        # 0.05x input. STANDARD rate: no step-up ever, unlike Argon and Carbon
+        # (which double on December 1, 2026) and the 3.x Flash tier (January 1,
+        # 2027, still ahead), so the audit that doubles those dated rates must
+        # leave this entry alone — and the audit that applied Argon's and
+        # Carbon's step-up did leave it alone.
         cache_read_cost_hint=0.15,
     ),
     "gemini-4-hydrogen": ModelConfig(
         model_identifier="models/gemini-4-hydrogen",
         name="gemini-4-hydrogen",
-        description="The Gemini 4 Flash tier (released November 12, 2026): the right default here for latency- and cost-sensitive volume, replacing Gemini 3.8 Flash, which Google names it the upgrade path from. NO LONGER Google's newest model — Gemini 4 Neon shipped November 18, 2026 — and not the capability ceiling either: Carbon is, Neon is the mid tier between the two of them, and Argon sits legacy beside Carbon. What this model still is, uniquely, is the ONLY Gemini 4 model with a rate-limited FREE TIER on the Gemini API; Carbon, Neon and Argon are all paid-tier only. $1.50/$7.50 per 1M input/output tokens (output includes thinking tokens) with cached input at $0.075. TWO PRICING TRAPS, both the kind this file has been caught by before. First, those rates are STANDARD, not introductory: Hydrogen has no announced step-up, unlike Argon (December 1, 2026) and the 3.x Flash tier (January 1, 2027) — so an audit that doubles dated rates must not touch this entry. Second, $1.50/$7.50 is exactly what 3.8 Flash's introductory $0.75/$3.75 BECOMES on January 1, 2027, and also exactly 3.8 Flash's batch-rate twin doubled, so the two tiers' numbers collide from several directions; Hydrogen costs 2x today's 3.8 Flash and the same as 3.8 Flash from January. 1M token context window (1,048,576) shared by input, thinking and output. MAX OUTPUT DIFFERS FROM ARGON AND CARBON AND IS HIGHER: a single segment stops at 65,536 output tokens whether streaming or not — there is no 32,768 non-streaming cap here — and beyond that Google returns a CONTINUATION finish reason with a continuation token, which long decode follows to reach 1,048,576 minus input; a max_output_tokens above 1,048,576 is a 400. So 65,536 is the ceiling a plain non-streaming call here reaches, twice what Carbon and Argon allow. Thinking depth is thinking_level with FOUR levels — LOW/MEDIUM/HIGH/XHIGH, default HIGH — which is a double departure from Argon and Carbon: those two default to MEDIUM and reject `xhigh`, so an effort sweep carried over from either does not map, and a request that omits thinking_level thinks harder and costs more here than the same request on Argon. `minimal` is a 400. Sampling parameters are accepted and silently ignored. Structured outputs, function calling and multimodal (text, image, video, audio, PDF) input are supported; context caching is implicit only, with no explicit cache to pin.",
+        description="The Gemini 4 Flash tier (released November 12, 2026): the right default here for latency- and cost-sensitive volume, replacing Gemini 3.8 Flash, which Google names it the upgrade path from. NO LONGER Google's newest model — Gemini 4 Neon shipped November 18, 2026 — and not the capability ceiling either: Carbon is, Neon is the mid tier between the two of them, and Argon sits legacy beside Carbon. What this model still is, uniquely, is the ONLY Gemini 4 model with a rate-limited FREE TIER on the Gemini API; Carbon, Neon and Argon are all paid-tier only. $1.50/$7.50 per 1M input/output tokens (output includes thinking tokens) with cached input at $0.075. TWO PRICING TRAPS, both the kind this file has been caught by before. First, those rates are STANDARD, not introductory: Hydrogen has no announced step-up, unlike Argon and Carbon (which double on December 1, 2026) and the 3.x Flash tier (January 1, 2027, still ahead) — so an audit that doubles dated rates must not touch this entry, and the audit that applied Argon's and Carbon's step-up did not. Second, $1.50/$7.50 is exactly what 3.8 Flash's introductory $0.75/$3.75 BECOMES on January 1, 2027, and also exactly 3.8 Flash's batch-rate twin doubled, so the two tiers' numbers collide from several directions; Hydrogen costs 2x today's 3.8 Flash and the same as 3.8 Flash from January. 1M token context window (1,048,576) shared by input, thinking and output. MAX OUTPUT DIFFERS FROM ARGON AND CARBON AND IS HIGHER: a single segment stops at 65,536 output tokens whether streaming or not — there is no 32,768 non-streaming cap here — and beyond that Google returns a CONTINUATION finish reason with a continuation token, which long decode follows to reach 1,048,576 minus input; a max_output_tokens above 1,048,576 is a 400. So 65,536 is the ceiling a plain non-streaming call here reaches, twice what Carbon and Argon allow. Thinking depth is thinking_level with FOUR levels — LOW/MEDIUM/HIGH/XHIGH, default HIGH — which is a double departure from Argon and Carbon: those two default to MEDIUM and reject `xhigh`, so an effort sweep carried over from either does not map, and a request that omits thinking_level thinks harder and costs more here than the same request on Argon. `minimal` is a 400. Sampling parameters are accepted and silently ignored. Structured outputs, function calling and multimodal (text, image, video, audio, PDF) input are supported; context caching is implicit only, with no explicit cache to pin.",
         support_images=True,
         support_files=True,
         support_streaming=True,
@@ -613,12 +699,12 @@ GOOGLE_MODELS: Dict[str, ModelConfig] = {
         supports_temperature=False,
         input_cost_hint=1.50,
         output_cost_hint=7.50,
-        cache_read_cost_hint=0.075,  # 0.05x input; standard rate, no step-up
+        cache_read_cost_hint=0.075,  # 0.05x input; standard rate, no step-up ever
     ),
     "gemini-4-argon": ModelConfig(
         model_identifier="models/gemini-4-argon",
         name="gemini-4-argon",
-        description="Legacy — superseded by Gemini 4 Carbon, which went generally available on the paid Gemini API on November 10, 2026 at the SAME introductory $2/$10 with the same December 1 step-up and is the stronger model, so new hard work belongs there and this is kept for pinned workloads only. Announced September 30, 2026, generally available October 13, 2026. Carbon matches it on price, context window, max-output shape and parameter contract alike, which makes the migration an id swap rather than a re-costing. Not on the Gemini API free tier or the AI Pro plan in AI Studio, and neither is Carbon; Gemini 4 Hydrogen is the only Gemini 4 model with a free tier. PRICING IS INTRODUCTORY AND STEPS UP: $2/$10 per 1M input/output tokens with cached input at $0.10 through November 30, 2026, then $4/$20 with cached input at $0.20 from December 1, 2026 — the hints here are the introductory tier, so costing after that date doubles. On the Gemini API the $2 is the price; Vertex instead bills $4 and returns 50% as credits, so the two platforms' invoices do not look alike. 1M token context window shared by input, thinking AND output, so a large prompt leaves less room to answer in. Max output is three different numbers and the catalog carries the smallest: 32,768 on a non-streaming direct-HTTP request (down from 65,536 on Gemini 3.x, and what Argon's Models API entry reports as its outputTokenLimit), 65,536 when streaming, and 1,048,576 only through long decode, where max_output_tokens is set above the cap and `continuation_token` is followed across requests — automatic in the Google GenAI SDK, manual over raw REST. This client's non-streaming path is a direct HTTP POST, so 32,768 is the ceiling a plain call here can actually reach. Thinking depth is thinking_level (LOW/MEDIUM/HIGH, default MEDIUM); `minimal` is gone and so are `xhigh`/`max`, which 400. Sampling parameters are accepted and silently ignored, as on 3.6 Flash and later, but thinking_budget is a hard 400 here rather than ignored — a 3.1 Pro request carrying one fails rather than degrades. Structured outputs, function calling and multimodal (text, image, video, audio, PDF) input are supported; context caching is IMPLICIT ONLY, with a 6,144-token minimum and no explicit cache to pin.",
+        description="Legacy — superseded by Gemini 4 Carbon, which went generally available on the paid Gemini API on November 10, 2026 at the SAME introductory $2/$10 and steps up on the SAME December 1, 2026 date, so the two are price-identical at $4/$20 from that date and Carbon is the stronger model: new hard work belongs there and this is kept for pinned workloads only. The step-up removes the last reason to prefer this id — while both were introductory the choice was capability-only, and it stays capability-only, with no cheaper tier to retreat to. Announced September 30, 2026, generally available October 13, 2026. Carbon matches it on price, context window, max-output shape and parameter contract alike, which makes the migration an id swap rather than a re-costing. Not on the Gemini API free tier or the AI Pro plan in AI Studio, and neither is Carbon; Gemini 4 Hydrogen is the only Gemini 4 model with a free tier. PRICING STEPS UP TO THE STANDARD TIER ON DECEMBER 1, 2026: the introductory $2/$10 per 1M input/output tokens with cached input at $0.10 runs through November 30, 2026, and from December 1, 2026 the standard rate is $4/$20 with cached input at $0.20. THE HINTS HERE ALREADY CARRY THE POST-STEP-UP STANDARD TIER, so reconstructing a cost for traffic dated on or before November 30, 2026 must HALVE them. Google publishes the dates but NO TIMEZONE for the switch, so treat midnight PT on December 1 (08:00 UTC) as the earliest unambiguously safe moment for these rates to be live. From that date the Gemini API bills the $4 outright; through the introductory period Vertex instead billed $4 and returned 50% as credits, which is why invoices for that period do not look alike across the two platforms. WHETHER VERTEX KEEPS ANY CREDIT ARRANGEMENT PAST THE STEP-UP WAS NOT ESTABLISHED at this audit — the mechanism existed to hold Vertex at the introductory net price, so the straightforward reading is that it lapses with it, but that is inference and no first-party Vertex table was reachable to confirm it. 1M token context window shared by input, thinking AND output, so a large prompt leaves less room to answer in. Max output is three different numbers and the catalog carries the smallest: 32,768 on a non-streaming direct-HTTP request (down from 65,536 on Gemini 3.x, and what Argon's Models API entry reports as its outputTokenLimit), 65,536 when streaming, and 1,048,576 only through long decode, where max_output_tokens is set above the cap and `continuation_token` is followed across requests — automatic in the Google GenAI SDK, manual over raw REST. This client's non-streaming path is a direct HTTP POST, so 32,768 is the ceiling a plain call here can actually reach. Thinking depth is thinking_level (LOW/MEDIUM/HIGH, default MEDIUM); `minimal` is gone and so are `xhigh`/`max`, which 400. Sampling parameters are accepted and silently ignored, as on 3.6 Flash and later, but thinking_budget is a hard 400 here rather than ignored — a 3.1 Pro request carrying one fails rather than degrades. Structured outputs, function calling and multimodal (text, image, video, audio, PDF) input are supported; context caching is IMPLICIT ONLY, with a 6,144-token minimum and no explicit cache to pin.",
         support_images=True,
         support_files=True,
         support_streaming=True,
@@ -634,9 +720,14 @@ GOOGLE_MODELS: Dict[str, ModelConfig] = {
         maximum_output_tokens=32768,
         token_param_name="max_output_tokens",
         supports_temperature=False,
-        input_cost_hint=2.0,
-        output_cost_hint=10.0,
-        cache_read_cost_hint=0.10,  # 0.05x input; $0.20 from December 1, 2026
+        # STANDARD tier, effective December 1, 2026. The introductory $2/$10
+        # with $0.10 cache reads ran through November 30, 2026; costing traffic
+        # dated on or before that date must halve these. Written at the
+        # November 30, 2026 audit, one day ahead of the date, for the reason
+        # recorded in the dated block above GOOGLE_MODELS.
+        input_cost_hint=4.0,
+        output_cost_hint=20.0,
+        cache_read_cost_hint=0.20,  # 0.05x input; $0.10 through November 30, 2026
     ),
     "gemini-3.8-flash": ModelConfig(
         model_identifier="models/gemini-3.8-flash",
@@ -660,7 +751,7 @@ GOOGLE_MODELS: Dict[str, ModelConfig] = {
     "gemini-3.6-flash": ModelConfig(
         model_identifier="models/gemini-3.6-flash",
         name="gemini-3.6-flash",
-        description="Legacy — succeeded by Gemini 3.8 Flash, which is stronger at identical pricing, so new work belongs there. (Gemini 3.7 Flash sat between them and is gone: Google deprecated it on October 8, 2026 and now routes its id to 3.8 Flash.) Kept for two reasons: pinned workloads, and because THIS MODEL IS WHAT A `gemini-3.5-flash` REQUEST NOW GETS — Google deprecated that id on the same date and silently routes it here. Such a request is charged at this entry's $0.75/$3.75, not at 3.5 Flash's $1.50/$9.00, because Google prices what it actually served. Strong coding and agentic performance at Flash-tier pricing, with native grounding and multimodal (text, image, video, audio, PDF) input. 1M token context window; the first generation in which temperature/top_p/top_k are ignored in favour of thinking_level. Introductory pricing of $0.75/$3.75 per 1M input/output tokens applies through December 31, 2026, rising to $1.50/$7.50 on January 1, 2027. ONE RETIREMENT DATE EXISTS FOR THIS MODEL AND IT IS NOT THE GEMINI API'S: Google retires it from the Gemini Enterprise Agent Platform on November 19, 2026, naming Gemini 3.8 Flash as the replacement, while the Gemini API deprecations page — the API this entry describes — still lists it with no shutdown date announced. A workload reached through the Agent Platform or Vertex must migrate by that date; one reached through the Gemini API, as this catalog's callers are, does not.",
+        description="Legacy — succeeded by Gemini 3.8 Flash, which is stronger at identical pricing, so new work belongs there. (Gemini 3.7 Flash sat between them and is gone: Google deprecated it on October 8, 2026 and now routes its id to 3.8 Flash.) Kept for two reasons: pinned workloads, and because THIS MODEL IS WHAT A `gemini-3.5-flash` REQUEST NOW GETS — Google deprecated that id on the same date and silently routes it here. Such a request is charged at this entry's $0.75/$3.75, not at 3.5 Flash's $1.50/$9.00, because Google prices what it actually served. Strong coding and agentic performance at Flash-tier pricing, with native grounding and multimodal (text, image, video, audio, PDF) input. 1M token context window; the first generation in which temperature/top_p/top_k are ignored in favour of thinking_level. Introductory pricing of $0.75/$3.75 per 1M input/output tokens applies through December 31, 2026, rising to $1.50/$7.50 on January 1, 2027. ONE RETIREMENT DATE EXISTS FOR THIS MODEL AND IT IS NOT THE GEMINI API'S, AND IT HAS NOW PASSED: Google retired it from the Gemini Enterprise Agent Platform on November 19, 2026, naming Gemini 3.8 Flash as the replacement, while the Gemini API deprecations page — the API this entry describes — still lists it with no shutdown date announced, re-read at the November 30, 2026 audit. A workload reached through the Agent Platform or Vertex should already have migrated; one reached through the Gemini API, as this catalog's callers are, is unaffected and this entry stays. DO NOT READ THE PASSED AGENT PLATFORM DATE AS GROUNDS TO REMOVE THE ENTRY — it governs a different surface, exactly as the entry said before the date arrived.",
         support_images=True,
         support_files=True,
         support_streaming=True,
@@ -698,7 +789,7 @@ GOOGLE_MODELS: Dict[str, ModelConfig] = {
     "gemini-3.1-pro": ModelConfig(
         model_identifier="models/gemini-3.1-pro",
         name="gemini-3.1-pro",
-        description="Legacy — succeeded by Gemini 4 Argon, which went generally available on October 13, 2026 and is callable with an ordinary paid API key, so the three audits that kept this entry as \"the Pro tier in practice\" are over and new work belongs on Argon. It is stronger on every axis and CHEAPER on output at the introductory rate ($2/$10 against the $2/$12 below), and it stays cheaper on input above 200K prompts, where this model steps to $4/$18. Two reasons to keep it pinned: it is the only 2M-context option here, twice Argon's 1M window; and it still honours temperature/top_p/top_k, which Argon accepts and ignores. There is no 3.5 Pro between them — it slipped repeatedly and was never released. GA since May 2026. Tiered pricing: $2/$12 per 1M input/output tokens for prompts up to 200K tokens, rising to $4/$18 above 200K. Migration is not a model-id swap: Argon rejects thinking_budget with a 400 rather than ignoring it, so drop it before switching.",
+        description="Legacy — succeeded by Gemini 4 Argon, which went generally available on October 13, 2026 and is callable with an ordinary paid API key, so the three audits that kept this entry as \"the Pro tier in practice\" are over and new work belongs on Argon. Argon is stronger on every axis, but THE PRICE COMPARISON REVERSES ON DECEMBER 1, 2026 when Argon's introductory rate ends, and from that date this entry has a genuine cost argument it did not have at the last four audits: Argon's standard $4/$20 is ABOVE this model's $2/$12 on BOTH columns for prompts up to 200K, where its introductory $2/$10 undercut it on output. Only above 200K does this model step to $4/$18 and draw level on input — and even there it stays below Argon's $20 output. So Argon is the stronger model and, from December 1, 2026, the more expensive one at every prompt size. Three reasons to keep it pinned: it is the only 2M-context option here, twice Argon's 1M window; it still honours temperature/top_p/top_k, which Argon accepts and ignores; and from December 1, 2026 it is the cheaper model, which it was not before. There is no 3.5 Pro between them — it slipped repeatedly and was never released. GA since May 2026. Tiered pricing: $2/$12 per 1M input/output tokens for prompts up to 200K tokens, rising to $4/$18 above 200K. Migration is not a model-id swap: Argon rejects thinking_budget with a 400 rather than ignoring it, so drop it before switching.",
         support_images=True,
         support_files=True,
         support_streaming=True,

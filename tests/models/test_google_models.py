@@ -37,11 +37,13 @@ _CACHE_READ_RATIO_EXCEPTIONS: dict[str, float] = {
     #
     # Each is a published figure rather than a misread column:
     #   * gemini-4-argon  — $2 input against $0.10 cached through November 30,
-    #     2026, and $4 against $0.20 from December 1. 0.05x on both sides of the
-    #     step-up, so the RATIO survives the price change even though the rates
-    #     do not. Google describes the same thing as "95% off" on the Gemini API.
+    #     2026, and $4 against $0.20 from December 1, which is what the catalog
+    #     now carries. 0.05x on both sides of the step-up, so the RATIO survived
+    #     the price change even though the rates did not — this test passed
+    #     unchanged across it, which is exactly why it is written as a ratio.
+    #     Google describes the same thing as "95% off" on the Gemini API.
     #   * gemini-4-carbon — same rates and the same December 1 step-up as
-    #     Argon, so the same ratio holds through it.
+    #     Argon, so the same ratio held through it.
     #   * gemini-4-hydrogen — $1.50 input against $0.075 cached, and these
     #     are STANDARD rates with no announced step-up, so unlike the two above
     #     this pair of numbers is not expected to move at all.
@@ -163,19 +165,25 @@ def test_every_model_uses_max_output_tokens():
         assert get_token_param_name(name) == "max_output_tokens", name
 
 
-def test_gemini_4_carbon_is_catalogued_at_its_introductory_rate():
+def test_gemini_4_carbon_is_catalogued_at_its_post_step_up_standard_rate():
     # Carbon went generally available on the PAID Gemini API on November 10,
     # 2026, which is what four earlier audits were waiting for — it was
     # Fairwind-gated before that, and a published rate card was deliberately
     # NOT treated as grounds to catalogue it, because a priced id nobody can
-    # call is a 404 with a number attached. The rates below are the
-    # INTRODUCTORY tier and expire on the same date as Argon's: from
-    # December 1, 2026 Google charges $4 / $20 with cached input at $0.20. The
-    # first audit after November 30 must double all three on BOTH models.
+    # call is a 404 with a number attached. THE RATES BELOW ARE THE STANDARD
+    # tier, carried one day ahead of the date they take effect: the
+    # introductory $2 / $10 with cached input at $0.10 runs through
+    # November 30, 2026, and from December 1, 2026 Google charges $4 / $20
+    # with cached input at $0.20.
+    # Applied at the November 30, 2026 audit on BOTH this model and Argon, on
+    # the same date, as five earlier audits said it would have to be. The
+    # direction of the standing caveat is now REVERSED: these are standard
+    # rates, so a cost reconstructed for traffic dated on or before
+    # November 30, 2026 must HALVE them rather than double them.
     config = GOOGLE_MODELS["gemini-4-carbon"]
     assert config.model_identifier == "models/gemini-4-carbon"
-    assert (config.input_cost_hint, config.output_cost_hint) == (2.0, 10.0)
-    assert config.cache_read_cost_hint == 0.10
+    assert (config.input_cost_hint, config.output_cost_hint) == (4.0, 20.0)
+    assert config.cache_read_cost_hint == 0.20
 
 
 def test_gemini_4_carbon_shares_argons_non_streaming_output_cap():
@@ -188,11 +196,12 @@ def test_gemini_4_carbon_shares_argons_non_streaming_output_cap():
 
 
 def test_gemini_4_hydrogen_carries_standard_not_introductory_rates():
-    # THE ONE GEMINI 4 MODEL WITH NO SCHEDULED STEP-UP. Argon and Carbon both
-    # double on December 1, 2026 and the 3.x Flash tier doubles on January 1,
-    # 2027; Hydrogen's $1.50/$7.50 is its standard price. The audit that
-    # finally doubles the dated rates must leave this entry alone, which is
-    # what this test exists to catch.
+    # THE ONE GEMINI 4 MODEL WITH NO SCHEDULED STEP-UP — Neon is the other,
+    # catalogued later. Argon and Carbon double on December 1, 2026 (applied
+    # at the November 30, 2026 audit, a day ahead) and the 3.x Flash tier
+    # doubles on January 1, 2027; Hydrogen's $1.50/$7.50 is and stays its standard
+    # price. The audit that doubled the dated rates had to leave this entry
+    # alone, which is what this test exists to catch — and it did.
     config = GOOGLE_MODELS["gemini-4-hydrogen"]
     assert config.model_identifier == "models/gemini-4-hydrogen"
     assert (config.input_cost_hint, config.output_cost_hint) == (1.50, 7.50)
@@ -223,17 +232,23 @@ def test_hydrogen_cache_rate_collides_with_the_flash_tier_at_a_different_ratio()
     assert hydrogen.input_cost_hint == 2 * flash.input_cost_hint
 
 
-def test_gemini_4_argon_is_catalogued_at_its_introductory_rate():
+def test_gemini_4_argon_is_catalogued_at_its_post_step_up_standard_rate():
     # Argon went generally available on October 13, 2026 and is reachable with
     # an ordinary paid API key, which is what three earlier audits were waiting
-    # for. The rates below are the INTRODUCTORY tier and expire: from
-    # December 1, 2026 Google charges $4 / $20 with cached input at $0.20, so
-    # the first audit after November 30 doubles all three or every Argon
-    # request bills at half cost.
+    # for. THE INTRODUCTORY TIER EXPIRES ON DECEMBER 1, 2026: $2 / $10 with
+    # cached input at $0.10 runs through November 30, 2026, and from that date
+    # Google charges $4 / $20 with cached input at $0.20. Doubled at the
+    # November 30, 2026 audit, a day ahead, on the same date as Carbon's, so
+    # the two stay price-identical. Leaving them at the introductory figures
+    # past the date would bill every Argon and Carbon request at half cost,
+    # which is the failure this test was written to force. These pinned
+    # assertions are also the real guard against the step-up being applied a
+    # SECOND time: a doubling to $8/$40 fails here, where the prose notes in
+    # google.py only warn.
     config = GOOGLE_MODELS["gemini-4-argon"]
     assert config.model_identifier == "models/gemini-4-argon"
-    assert (config.input_cost_hint, config.output_cost_hint) == (2.0, 10.0)
-    assert config.cache_read_cost_hint == 0.10
+    assert (config.input_cost_hint, config.output_cost_hint) == (4.0, 20.0)
+    assert config.cache_read_cost_hint == 0.20
 
 
 def test_gemini_4_argon_caps_output_at_the_non_streaming_limit():

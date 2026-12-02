@@ -394,6 +394,14 @@ class AnswerSynthesis:
                         )
                     return "", True, tokens
                 if chunk.delta:
+                    # The ordered transcript's speech, as the step streamer
+                    # publishes it. Without it the wrap-up existed only as
+                    # legacy answer chunks: a client drawing the transcript
+                    # showed the halted run with no answer under it (prod
+                    # thread_ep3mDIVF19lZSpFWAdTClaps, 2026-12-01).
+                    await self._orch.event_bus.publish(
+                        EventFactory.assistant_text(state.current_step, chunk.delta)
+                    )
                     buffer += chunk.delta
                     if optimistic:
                         await self._orch.event_bus.publish(

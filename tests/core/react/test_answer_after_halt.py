@@ -218,6 +218,14 @@ class TestWrapUpProducesTheAnswer:
         assert kinds.count(ReActEventType.FINAL_ANSWER_CHUNK) == 2
         assert kinds[-1] == ReActEventType.FINAL_ANSWER
 
+    def test_answer_is_transcript_speech(self):
+        """The ordered transcript draws only ASSISTANT_TEXT. A wrap-up published
+        only as answer chunks left the halted run with no visible answer."""
+        _produced, _state, _ctx, bus, _calls = _run([_chunk("a"), _chunk("b")])
+
+        speech = [e.data.get("delta") for e in bus.events if e.event_type == ReActEventType.ASSISTANT_TEXT]
+        assert speech == ["a", "b"]
+
     def test_usage_is_the_sum_of_what_each_chunk_added(self):
         """A chunk's usage is what that chunk added (the contract the client's
         billing sum relies on; Gemini's running totals are turned into

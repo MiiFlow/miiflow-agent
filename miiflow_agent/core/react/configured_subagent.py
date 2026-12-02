@@ -222,6 +222,7 @@ class ConfiguredSubAgent:
         start = time.monotonic()
         answer_parts: List[str] = []
         captured_failure: Optional[Dict[str, Any]] = None
+        captured_steer: Optional[Dict[str, Any]] = None
 
         context = RunContext(
             deps=self._deps_factory(handoff),
@@ -267,6 +268,8 @@ class ConfiguredSubAgent:
                     failure = data.get("failure")
                     if isinstance(failure, dict):
                         captured_failure = failure
+                elif event_type == ReActEventType.SAFETY_STEER:
+                    captured_steer = dict(getattr(event, "data", {}) or {})
                 yield event
         finally:
             duration_ms = int((time.monotonic() - start) * 1000)
@@ -290,6 +293,7 @@ class ConfiguredSubAgent:
                 duration_ms=duration_ms,
                 error=error,
                 failure=captured_failure,
+                steered=captured_steer,
             )
 
     def final_result(self) -> SubAgentResult:

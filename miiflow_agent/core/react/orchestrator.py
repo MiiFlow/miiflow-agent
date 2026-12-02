@@ -31,7 +31,7 @@ from .events import EventBus, EventFactory
 from .react_events import ReActEvent
 from .execution import ExecutionState
 from .models import ReActResult, ReActStep, ToolInvocation
-from .safety import SafetyManager
+from .safety import SafetyManager, Steer, SteerRecord
 from .tool_executor import AgentToolExecutor, ToolCall
 
 logger = logging.getLogger(__name__)
@@ -821,6 +821,9 @@ class ReActOrchestrator:
         self.tool_executor = tool_executor
         self.event_bus = event_bus
         self.safety_manager = safety_manager
+        # Every call is checked against the run's steer before it runs.
+        if safety_manager is not None:
+            self.tool_executor.call_guard = safety_manager.refusal
         self.recovery_manager = recovery_manager
         self.context_compressor = context_compressor
         self.tool_filter = tool_filter
@@ -857,13 +860,8 @@ class ReActOrchestrator:
         from .progress import ProgressTracker
 
         execution_state = ExecutionState()
-        # Extract max_steps from safety manager (first MaxStepsCondition)
-        max_steps = 25
-        for cond in self.safety_manager.conditions:
-            if hasattr(cond, "max_steps"):
-                max_steps = cond.max_steps
-                break
-        progress_tracker = ProgressTracker(max_steps=max_steps)
+        self.safety_manager.start_run()
+        progress_tracker = ProgressTracker(max_steps=self.safety_manager.step_cap())
 
         try:
             self._setup_context(query, context)
@@ -1011,7 +1009,7 @@ class ReActOrchestrator:
                         "[ORCH] step=%d grace turn — bypassing safety check after SIMPLIFY_TOOLS",
                         execution_state.current_step,
                     )
-                elif await self._should_stop(execution_state):
+                elif await self._should_stop(execution_state, context):
                     logger.info(
                         "[ORCH] step=%d STOP via safety condition (final_answer=%r, step_count=%d)",
                         execution_state.current_step,
@@ -1105,7 +1103,9 @@ class ReActOrchestrator:
 
                 execution_state.steps.append(step)
 
-                # Update progress tracker and emit progress event
+                # Update progress tracker and emit progress event. The cap is
+                # read each step: a steer can move it once.
+                progress_tracker.max_steps = self.safety_manager.step_cap()
                 progress_tracker.record_step(step)
                 await self.event_bus.publish(
                     EventFactory.progress(
@@ -1341,11 +1341,24 @@ class ReActOrchestrator:
         await self.event_bus.publish(event)
         return True
 
-    async def _should_stop(self, state: "ExecutionState") -> bool:
-        """Check safety conditions."""
+    async def _should_stop(self, state: "ExecutionState", context: RunContext) -> bool:
+        """Check safety conditions: steer once, halt the next time.
+
+        The first time in a run that a condition fires which an instruction
+        can correct (a repeat, an error streak, a burst of one tool, the step
+        cap), the run is not halted: the model is told what tripped and what
+        to do instead, and the loop goes on. Any condition firing after that,
+        and a condition with no steer (budget, wall clock, forced stop), halts
+        the run as before. A halt costs the user the rest of the request; one
+        sentence to the model usually costs one more turn.
+        """
         stop_condition = self.safety_manager.should_stop(
             state.steps, state.current_step
         )
+        steer = self.safety_manager.proposed_steer(stop_condition) if stop_condition else None
+        if steer is not None:
+            await self._steer(state, context, stop_condition, steer)
+            return False
         if stop_condition:
             # Log which condition fired — invaluable when an
             # unexpected stop happens in production. The stop_reason
@@ -1381,6 +1394,31 @@ class ReActOrchestrator:
             await self.event_bus.publish(event)
             return True
         return False
+
+    async def _steer(self, state: "ExecutionState", context: RunContext, condition: Any, steer: "Steer") -> None:
+        """Spend the run's one steer: guide the model, apply the steer, and
+        record that the run nearly halted."""
+        # Described before the steer is applied, which may move the cap the
+        # description names.
+        record = SteerRecord(
+            stop_reason=condition.get_stop_reason().value,
+            description=condition.get_description(),
+            tools=steer.tools,
+        )
+        logger.warning(
+            "[ORCH] safety condition steered class=%s reason=%s description=%r tools=%s at step=%d",
+            type(condition).__name__,
+            record.stop_reason,
+            record.description,
+            list(record.tools),
+            state.current_step,
+        )
+        state.steered = record
+        self.safety_manager.apply_steer(condition, steer, len(state.steps))
+        # Same channel as the recovery manager's RETRY_WITH_GUIDANCE: a user
+        # message the next reasoning step reads, labelled as the runtime's.
+        context.messages.append(Message(role=MessageRole.USER, content=steer.message))
+        await self.event_bus.publish(EventFactory.safety_steer(state.current_step, record))
 
     async def _steer_report_after_approved_action_failure(self, *, context: RunContext, state: "ExecutionState", tool_name: str, tool_call_id: str, observation: str, failure_payload: Dict[str, Any], raised_by_path: Optional[List[str]] = None) -> None:
         """Delegates to _approval_flow.steer_report_after_approved_action_failure — see that module."""

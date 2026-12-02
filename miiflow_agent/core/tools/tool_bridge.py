@@ -451,6 +451,23 @@ def unwrap_bridge_call(
     return target, args
 
 
+
+def canonical_call(name: Optional[str], inputs: Any) -> Tuple[Optional[str], Any]:
+    """A call as the executor dispatches it: a bridge ``tool_call`` unwrapped
+    to its target (``unwrap_bridge_call``), then label arguments normalised.
+
+    ``AgentToolExecutor.execute_tool`` dispatches through this, and the safety
+    conditions identify a recorded step's calls through it, so a steer names
+    and forbids the call that actually runs, on the bridge as off it.
+    """
+    from .argument_normalization import normalize_label_arguments
+
+    if isinstance(inputs, dict):
+        unwrapped = unwrap_bridge_call(name, inputs)
+        if unwrapped is not None:
+            name, inputs = unwrapped
+    return name, normalize_label_arguments(inputs)
+
 def _closest(name: str, candidates) -> Optional[str]:
     """Nearest catalog name, for a typo hint. ``None`` when nothing is close.
 

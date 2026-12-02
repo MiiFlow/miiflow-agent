@@ -136,6 +136,10 @@ class AnswerSynthesis:
         # surface a real cause to the parent agent.
         if state.failure_metadata is not None:
             result.metadata["failure"] = state.failure_metadata
+        # A run that nearly halted and was steered on, whether it then
+        # answered or halted after all.
+        if state.steered is not None:
+            result.metadata["steered"] = state.steered.to_dict()
 
         # ...and its counterpart: what the run DID retrieve. A parent that
         # dispatched this child should be able to finish from the child's work

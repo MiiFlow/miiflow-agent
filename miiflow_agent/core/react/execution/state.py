@@ -6,7 +6,10 @@ to track progress and manage execution lifecycle.
 
 import time
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Set
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Set
+
+if TYPE_CHECKING:
+    from ..safety import SteerRecord
 
 
 @dataclass
@@ -88,6 +91,11 @@ class ExecutionState:
     # model is told WHY it must answer now — "you have used your tool budget"
     # produces a materially better closing message than a bare "answer now".
     halt_description: Optional[str] = None
+
+    # Set when a safety condition steered the run instead of halting it
+    # (``ReActOrchestrator._should_stop``), a ``safety.SteerRecord``. A run is
+    # steered at most once; the next condition to fire halts it.
+    steered: Optional["SteerRecord"] = None
 
     # Whether the once-per-run structural-history repair has been spent.
     # A provider 400 for tool_use/tool_result pairing triggers one repair +

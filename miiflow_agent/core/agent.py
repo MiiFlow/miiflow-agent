@@ -14,6 +14,7 @@ from typing import (
     Callable,
     Dict,
     Generic,
+    Iterable,
     List,
     Optional,
     TypeVar,
@@ -867,6 +868,7 @@ class Agent(Generic[Deps, Result]):
         event_format: str = "react",
         thread_id: Optional[str] = None,
         message_id: Optional[str] = None,
+        steerable_reasons: Optional[Iterable[Any]] = None,
     ) -> AsyncIterator[Any]:
         """Unified streaming method that dispatches based on agent_type.
 
@@ -884,6 +886,8 @@ class Agent(Generic[Deps, Result]):
             event_format: Event format - "react" for legacy events, "agui" for AG-UI protocol
             thread_id: Thread ID (required for agui format)
             message_id: Message ID (required for agui format)
+            steerable_reasons: Stop reasons this run may be steered on once
+                instead of halting (``SafetyManager``); None = the defaults.
 
         Yields:
             Streaming events specific to the agent type.
@@ -974,7 +978,8 @@ class Agent(Generic[Deps, Result]):
                 else:
                     async for event in self._stream_react(
                         query, context, max_steps, max_budget, max_time_seconds,
-                        event_format=event_format, thread_id=thread_id, message_id=message_id
+                        event_format=event_format, thread_id=thread_id, message_id=message_id,
+                        steerable_reasons=steerable_reasons,
                     ):
                         yield event
 
@@ -1021,6 +1026,7 @@ class Agent(Generic[Deps, Result]):
         event_format: str = "react",
         thread_id: Optional[str] = None,
         message_id: Optional[str] = None,
+        steerable_reasons: Optional[Iterable[Any]] = None,
     ):
         """Internal: Run agent in ReAct mode with streaming events."""
         from .react import ReActFactory
@@ -1043,6 +1049,7 @@ class Agent(Generic[Deps, Result]):
             message_id=message_id,
             recovery_manager=recovery_manager,
             context_compressor=self._context_compressor,
+            steerable_reasons=steerable_reasons,
         )
 
         # Real-time streaming setup. The queue is unbounded, so put_nowait

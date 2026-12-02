@@ -154,6 +154,10 @@ class AgentToolExecutor:
     _max_parallel_tools = DEFAULT_MAX_PARALLEL_TOOLS
     _schema_memo = None
 
+    # Set by the orchestrator to ``SafetyManager.refusal``: a call it names a
+    # reason for is refused before it runs (a tool a steer forbade).
+    call_guard = None
+
     def __init__(self, agent, tool_filter=None):
         self.agent = agent
         self._tool_registry = agent.tool_registry
@@ -200,20 +204,20 @@ class AgentToolExecutor:
         # allow a denied tool, plan mode would let a write through as
         # read-only, and the approval prompt would ask the user to approve
         # "tool_call" instead of the mutation it stands for.
-        from ..tools.tool_bridge import unwrap_bridge_call
-
-        unwrapped = unwrap_bridge_call(tool_name, inputs)
-        if unwrapped is not None:
-            tool_name, inputs = unwrapped
-            logger.debug("[TOOL_BRIDGE] unwrapped tool_call -> %s", tool_name)
-
-        # Models sometimes hand a name or title over still HTML-escaped
-        # ("Monitor &amp; Optimizer"), and the tool stores it that way. Repair
-        # it here, after unwrapping, so the approval prompt, the span, the
+        #
+        # Models also sometimes hand a name or title over still HTML-escaped
+        # ("Monitor &amp; Optimizer"), and the tool stores it that way. It is
+        # repaired after unwrapping, so the approval prompt, the span, the
         # audit row and the tool itself all see the same plain text.
-        from ..tools.argument_normalization import normalize_label_arguments
+        #
+        # Both steps are ``canonical_call``, the one definition the safety
+        # conditions also identify recorded calls by.
+        from ..tools.tool_bridge import canonical_call
 
-        inputs = normalize_label_arguments(inputs)
+        emitted = tool_name
+        tool_name, inputs = canonical_call(tool_name, inputs)
+        if tool_name != emitted:
+            logger.debug("[TOOL_BRIDGE] unwrapped tool_call -> %s", tool_name)
 
         # One TOOL span per execution, opened AFTER unwrapping so it is named
         # for the real tool. A plain coroutine (not an async generator), so
@@ -281,6 +285,18 @@ class AgentToolExecutor:
     ) -> ToolResult:
         """`execute_tool` after bridge-unwrapping: filter, plan-mode gate,
         PRE_TOOL_USE approval, dedupe gate, then the execution leg."""
+        # A call the run's safety steer forbade is refused before it runs, by
+        # its real (unwrapped) name. A refusal, not an error: the tool is fine.
+        refusal = self.call_guard(tool_name, inputs) if callable(self.call_guard) else None
+        if isinstance(refusal, str) and refusal:
+            return ToolResult(
+                name=tool_name,
+                input=inputs,
+                output=refusal,
+                success=False,
+                metadata={"refusal": True, "error_type": "forbidden_after_steer"},
+            )
+
         # Check tool filter before execution
         if self.tool_filter and not self.tool_filter.is_allowed(tool_name):
             return ToolResult(

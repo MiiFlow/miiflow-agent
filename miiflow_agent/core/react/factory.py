@@ -26,6 +26,7 @@ class ReActFactory:
         recovery_manager=None,
         context_compressor=None,
         tool_filter=None,
+        steerable_reasons=None,
     ) -> ReActOrchestrator:
         """Create ReAct orchestrator with clean dependency injection.
 
@@ -40,6 +41,8 @@ class ReActFactory:
             recovery_manager: Optional RecoveryManager for graduated error recovery
             context_compressor: Optional ContextCompressor for context management
             tool_filter: Optional ToolFilter for restricting tool availability
+            steerable_reasons: Stop reasons the run may be steered on once
+                (``SafetyManager``); None = ``DEFAULT_STEERABLE_REASONS``
 
         Returns:
             ReActOrchestrator instance
@@ -52,7 +55,10 @@ class ReActFactory:
                 message_id=message_id,
             ),
             safety_manager=SafetyManager(
-                max_steps=max_steps, max_budget=max_budget, max_time_seconds=max_time_seconds
+                max_steps=max_steps,
+                max_budget=max_budget,
+                max_time_seconds=max_time_seconds,
+                steerable_reasons=steerable_reasons,
             ),
             recovery_manager=recovery_manager,
             context_compressor=context_compressor,

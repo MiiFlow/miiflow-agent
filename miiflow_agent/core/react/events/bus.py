@@ -11,6 +11,9 @@ from ..enums import ReActEventType
 from ..models import ReActStep
 from ..react_events import ReActEvent
 
+if TYPE_CHECKING:
+    from ..safety import SteerRecord
+
 logger = logging.getLogger(__name__)
 
 # Type alias for event format
@@ -535,6 +538,22 @@ class EventFactory:
             event_type=ReActEventType.STOP_CONDITION,
             step_number=step_number,
             data=data,
+        )
+
+    @staticmethod
+    def safety_steer(step_number: int, record: "SteerRecord") -> ReActEvent:
+        """A safety condition fired and the run was steered on instead of halted.
+
+        A separate type from ``STOP_CONDITION`` on purpose: every consumer of
+        that event (the dispatch envelope, the AG-UI stream, the log formatter,
+        the host's turn outcome) reads it as "the run stopped", and this run
+        did not. Hosts record it as a near-halt. ``record`` is a
+        ``safety.SteerRecord``; ``data`` is its ``to_dict()``.
+        """
+        return ReActEvent(
+            event_type=ReActEventType.SAFETY_STEER,
+            step_number=step_number,
+            data=record.to_dict(),
         )
 
     @staticmethod

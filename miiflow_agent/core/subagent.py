@@ -140,6 +140,10 @@ class SubAgentResult:
             durable ``observation_ref`` the parent can ``read_observation``
             to get the full payload. A halted child has usually done real
             work; without this the parent sees only a cause and redoes it.
+        steered: The child's ``SteerRecord.to_dict()`` when a safety condition
+            steered its loop instead of halting it (whether the child then
+            answered or halted after all). The parent's own turn records only
+            its own steer, so a child's near-halt is recorded here.
     """
 
     answer: str
@@ -150,6 +154,7 @@ class SubAgentResult:
     metadata: Dict[str, Any] = field(default_factory=dict)
     failure: Optional[Dict[str, Any]] = None
     partial_results: Optional[List[Dict[str, Any]]] = None
+    steered: Optional[Dict[str, Any]] = None
 
 
 @runtime_checkable

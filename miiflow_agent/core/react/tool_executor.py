@@ -1085,11 +1085,7 @@ class AgentToolExecutor:
         # *through* `tool_call` rather than added to the array, so the array is
         # exactly `always_load + pinned + 3` and never grows. See
         # ``core.tools.tool_bridge``.
-        use_bridge = (
-            not native_search
-            and wants_search
-            and self._tool_registry.tool_bridge_enabled
-        )
+        use_bridge = self._tool_registry.uses_tool_bridge(provider_name)
         # Legacy in-process meta-tool path. Retained for callers that opt out
         # of the bridge; it still grows the array, so it is no longer the
         # default.
@@ -1115,8 +1111,7 @@ class AgentToolExecutor:
             # Only the always-load core stays resident; everything else is
             # reachable through the bridge. This set is byte-stable for the
             # run, which is the whole point.
-            visible = set(self._tool_registry.get_always_load_names())
-            visible.update(get_pinned_tool_names())
+            visible = self._tool_registry.bridge_resident_names()
             tool_names = [name for name in self.list_tools() if name in visible]
         elif use_tool_search:
             visible = set(self._tool_registry.get_always_load_names())

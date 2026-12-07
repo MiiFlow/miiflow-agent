@@ -528,6 +528,27 @@ class ToolRegistry:
         limit = threshold if threshold is not None else self.tool_search_threshold
         return self.total_tool_count() + self.native_mcp_tool_count() > limit
 
+    def uses_tool_bridge(self, provider_name: Optional[str]) -> bool:
+        """Whether a run on ``provider_name`` sends the bridge's tools array:
+        ToolSearch on, not first-party Anthropic (which defers natively,
+        ``defer_loading``), and the bridge enabled. That array is
+        ``always_load + pinned + 3`` (``tool_bridge``). The one decision: the
+        schema builder (``AgentToolExecutor``) and any host that must know
+        which array a run sends read it here, so they cannot drift.
+        """
+        wants_search = self.should_use_tool_search()
+        native_search = wants_search and provider_name == "anthropic"
+        return bool(not native_search and wants_search and self.tool_bridge_enabled)
+
+    def bridge_resident_names(self) -> set:
+        """The names the bridge's array holds beside its three tools: the
+        always-load core and the pinned continuation set. The one membership
+        rule: the schema builder draws the array from it, and a host saying
+        which tools are in the model's list reads it too."""
+        from .tool_search import get_pinned_tool_names
+
+        return set(self.get_always_load_names()) | set(get_pinned_tool_names())
+
     def mark_always_load(self, names: Iterable[str]) -> None:
         """Keep ``names`` resident for the life of this registry.
 

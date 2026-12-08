@@ -1180,15 +1180,15 @@ urllib3 = ["packaging (>=20.0)", "urllib3 (>=1.26.15,<3.0.0)"]
 
 [[package]]
 name = "google-genai"
-version = "3.6.1"
+version = "3.7.0"
 description = "GenAI Python SDK"
 optional = true
 python-versions = ">=3.11"
 groups = ["main"]
 markers = "extra == \"all\" or extra == \"google\""
 files = [
-    {file = "google_genai-3.6.1-py3-none-any.whl", hash = "sha256:4b35064da644f61d7e5f6c0e9406bf63b945e7e96b4af18cadb3371cbc3acf74"},
-    {file = "google_genai-3.6.1.tar.gz", hash = "sha256:dfd4120a15ba5aff6a3de8a85d76e1d5d0af65c70a54c459b1c5e76f503e46e7"},
+    {file = "google_genai-3.7.0-py3-none-any.whl", hash = "sha256:a376900506b6482b25ef9c30b83106c3bdb89bdeaea27f580af635b310df4319"},
+    {file = "google_genai-3.7.0.tar.gz", hash = "sha256:8f445472589610ee47dbb59f8dc27b43a5dcb14940053f3d393662c8f2d0ea09"},
 ]
 
 [package.dependencies]
@@ -1208,6 +1208,7 @@ aiohttp = ["aiohttp (>=3.10.11,<4.0.0)"]
 httpx = ["httpx (>=0.28.1,<1.0.0)"]
 local-tokenizer = ["protobuf", "sentencepiece (>=0.2.0)"]
 local-tokenizer-transformers = ["pillow", "protobuf", "sentencepiece (>=0.2.0)", "torch", "torchvision", "transformers"]
+pillow = ["pillow"]
 pyopenssl = ["pyopenssl"]
 
 [[package]]

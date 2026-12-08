@@ -2594,19 +2594,19 @@ instruments = ["anthropic (>=0.84.0)"]
 
 [[package]]
 name = "openinference-instrumentation-google-genai"
-version = "1.6.7"
+version = "1.7.0"
 description = "OpenInference Google GenAI Instrumentation"
 optional = true
 python-versions = "<3.16,>=3.10"
 groups = ["main"]
 markers = "extra == \"all\" or extra == \"observability\""
 files = [
-    {file = "openinference_instrumentation_google_genai-1.6.7-py3-none-any.whl", hash = "sha256:2a51abc5e6b95728fa14a5099f9ec5a85f29b51ff627bf7b1b7e2eb4b0d99e63"},
-    {file = "openinference_instrumentation_google_genai-1.6.7.tar.gz", hash = "sha256:d8c1d0f8c72085b871ba3e1d1c47f44025bbf4b962226ebf5173e3207af79274"},
+    {file = "openinference_instrumentation_google_genai-1.7.0-py3-none-any.whl", hash = "sha256:57a548f2cafaf90c9098793005749bb6b6b53f6329cc6b2b1620bc152ec39c34"},
+    {file = "openinference_instrumentation_google_genai-1.7.0.tar.gz", hash = "sha256:834781a9fb1f0ebafb5927b3935a74605736bfbb3def4a9649dc7df8b863d752"},
 ]
 
 [package.dependencies]
-openinference-instrumentation = ">=0.1.82"
+openinference-instrumentation = ">=0.1.83"
 openinference-semantic-conventions = ">=0.1.46"
 opentelemetry-api = "*"
 opentelemetry-instrumentation = "*"

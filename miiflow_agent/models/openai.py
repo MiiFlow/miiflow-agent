@@ -564,6 +564,68 @@ _GPT_PRO_MODELS = {"gpt-5.5-pro", "gpt-5.4-pro"}
 # 17, 2026) remain the newest OpenAI models; the only OpenAI release in the week
 # was a chat-tuned GPT-6.2 reaching ChatGPT's Chat tab on November 23, which is
 # a product surface and not an API model id, so nothing was added.
+#
+# THE DECEMBER 7, 2026 AUDIT CLOSED THAT WATCH ITEM: gpt-5.6-sol's promotion is
+# OVER AND THE HINTS MOVED. Two first-party pages were quoted back in search
+# results on this date and they agree: OpenAI's own model page for the id
+# (`developers.openai.com/api/docs/models/gpt-5.6-sol`) shows $5/$30, and the
+# ChatGPT Work/Codex token rate card on help.openai.com — re-dated to this
+# audit's date — lists it at $5.00 input / $0.50 cached / $30.00 output. That is
+# an OBSERVED PUBLISHED RATE, which is the only trigger the rule above accepts,
+# and it matches the $5/$30/$0.50 successor figure the November 23 and 30 audits
+# recorded from a single customer email. So all three hints were raised
+# together, exactly as those audits said to. The rule held up in both
+# directions: the calendar alone (November 21, then November 30) was correctly
+# refused twice, and the rate was raised the first time a page actually showed
+# it rather than on the fourth re-check of a date.
+#   * ONE STALE MIRROR TO IGNORE: help-lb.openai.com still serves $4/$0.40/$20
+#     for this id. It is a load-balancer copy of the same help article, it also
+#     omits GPT-6.2 Astra and the whole Terra/Luna tier, and the canonical
+#     help.openai.com article disagrees with it — so it is a stale cache, not a
+#     second live rate. Recorded because a future audit searching this id WILL
+#     be handed both numbers.
+#   * WHAT THIS BREAKS ELSEWHERE IN THE FILE, and it is the reason this is not a
+#     three-line change: gpt-5.5's entry said it "costs more than GPT-5.6 Sol"
+#     at $5/$30 against $4/$20. The two are now IDENTICALLY priced, so that
+#     sentence is false and has been rewritten. Any other cross-entry price
+#     comparison naming $4/$20 for this id is likewise stale.
+#   * WHAT IT DOES NOT CHANGE: gpt-6-sol ($2/$10) still undercuts this id on
+#     both columns, by more than before, so both GPT-5.6 entries stay legacy and
+#     `test_each_undercuts_the_gpt56_tier_it_succeeds` still passes. The 0.1x
+#     cache-read and 1.25x cache-write ratios the GPT-5.6 tier is tested on hold
+#     at the new rate ($0.50 and $6.25), so no test expectation was loosened to
+#     fit this change.
+#
+# NO OTHER OPENAI RATE MOVED in the week to December 7, 2026, and NO MODEL WAS
+# ADDED OR REMOVED. GPT-6.2 Astra and Sol (November 17, 2026) are still the
+# newest OpenAI models and GPT-6.2 Astra still the ceiling; the week's two
+# OpenAI catalog events are both deliberately absent for reasons this file
+# already applies to their tiers:
+#   * GPT-6.2 CYBER, announced December 2, 2026 with early access for eligible
+#     customers. It is the third member of the Daybreak-gated cyber tier
+#     documented at the top of this file, so it is absent for the same reason
+#     gpt-5.6-cyber and gpt-6-cyber are: no self-serve route, and it would 404
+#     for every key this catalog serves. No published rate was found for it.
+#   * HEALTHCARE CONFIGURATIONS of GPT-6.2 Astra, GPT-6.2 Sol, GPT-6 Astra and
+#     GPT-6.1 Sol, added to the API on November 24, 2026. These are
+#     configurations of ids already catalogued here, not new ids, so there is
+#     nothing to add.
+# The Ultrafast half of the November 23 watch item is STILL OPEN: no Ultrafast
+# service tier has appeared for either GPT-6.2 model.
+#
+# ONE CHATGPT-ONLY RETIREMENT, RECORDED SO IT IS NOT READ AS AN API DATE:
+# OpenAI announced on November 23, 2026 that on DECEMBER 23, 2026 it retires
+# GPT-5.6 Sol from ChatGPT's Chat tab and GPT-5.6 Sol AND Terra from ChatGPT
+# Work and Codex. The notice names Chat, Work and Codex and nothing else, the
+# API deprecations page still lists NO date for any GPT-5.6 id, and OpenAI's
+# reply on the announcement says Sol stays reachable afterwards through Daybreak
+# Blue while GPT-5.6 Luna stays in Work and Codex. This is the same
+# product-surface-vs-API split as gpt-5.5's October 14, 2026 ChatGPT retirement
+# and gpt-4.1's February 13, 2026 one: BOTH GPT-5.6 ENTRIES STAY, and a future
+# audit must not delete them over December 23. One third-party write-up does
+# claim API integrations are cut off that night and names `gpt-6.1-sol` as the
+# migration target; it contradicts the official notice and uses pre-6.2 naming,
+# so it was not acted on.
 
 _GPT41_MODELS = {"gpt-4.1", "gpt-4.1-mini"}
 
@@ -805,7 +867,7 @@ OPENAI_MODELS: Dict[str, ModelConfig] = {
     "gpt-5.6-sol": ModelConfig(
         model_identifier="gpt-5.6-sol",
         name="gpt-5.6-sol",
-        description="Legacy — succeeded by GPT-6 Astra (September 3, 2026) as OpenAI's flagship and then undercut by GPT-6 Sol (September 22, 2026), which is both stronger and half the price ($2/$10 vs $4/$20). Kept for pinned workloads only; there is no longer a cost argument for it. The highest-intelligence tier of the GPT-5.6 family, built for complex coding, reasoning, and long-horizon agentic work. 1M context window. Available in the API as gpt-5.6-sol (alias: gpt-5.6). Its $4/$20 rate is itself promotional — an August 21, 2026 cut from $5/$30 — and ITS STATED FLOOR OF NOVEMBER 21, 2026 HAS NOW PASSED WITH THE PRICE UNCHANGED, re-checked November 23, 2026: the rate is still $4/$20 with cached input at $0.40, so the hints below stand. That is the outcome the previous audits' reasoning predicted and it is worth stating plainly, because it is the same mistake the Anthropic file guards against with retirement floors: A FLOOR LAPSING IS NOT A PRICE CHANGE. OpenAI commits to holding a promotional price until at least the floor; it does not commit to raising it afterwards, and it publishes no post-promotional rate. So these hints change when a NEW PUBLISHED RATE IS OBSERVED, never on the calendar — an audit that had doubled them to $5/$30 on November 21 would now be over-billing this model by 25% on input and 50% on output. THAT RE-CHECK WAS RUN ON NOVEMBER 30, 2026 — the stated end date itself — AND THE RATE HAS NOT MOVED: $4/$20 with cached input at $0.40 is still what is reported, so the hints below stand unchanged for the second audit running. The November 30 date is corroborated (several independent trackers carry it as the date OpenAI's own pricing page shows, where the previous audit had only a single customer email), but a CORROBORATED DATE IS STILL NOT AN OBSERVED RATE, which is the whole point of the rule above: the date arriving is not the price changing, exactly as November 21 was not. WHAT IS NEW at this audit is a reported successor: the customer email is quoted as saying standard rates return to $5/$30 with cached input at $0.50 — note the $0.50 cached figure is 10% of $5, consistent with this model's tier, so it is at least arithmetically coherent. It is still a single reported figure and NOT an observed published rate, so it is recorded here as what to watch for and NOT written into the hints. The next audit re-checks the same way: look for an observed rate on the pricing page, and if $5/$30/$0.50 is what is actually being charged, raise all three together. If the rate does revert to $5/$30 this model becomes more expensive than GPT-6 Astra's input tier for a fraction of its capability, and the case for keeping the entry at all is worth re-opening. OpenAI has announced no API deprecation date for the GPT-5.6 family.",
+        description="Legacy, and as of December 7, 2026 there is NO ARGUMENT LEFT FOR IT ON EITHER AXIS — succeeded by GPT-6 Astra (September 3, 2026) as OpenAI's flagship and then undercut by GPT-6 Sol (September 22, 2026), which is stronger and now costs two-fifths of its input price and a third of its output ($2/$10 against the $5/$30 below). Kept for pinned workloads only. The highest-intelligence tier of the GPT-5.6 family, built for complex coding, reasoning, and long-horizon agentic work. 1M context window. Available in the API as gpt-5.6-sol (alias: gpt-5.6). THE PROMOTION IS OVER AND THE RATE IS BACK TO $5/$30, cached input $0.50 — this is the one price in this file that moved at the December 7, 2026 audit, and the hints below carry the new rate. The August 21, 2026 cut to $4/$20 was promotional, worded \"through at least November 21, 2026\", and three audits in a row (November 4, 23 and 30) refused to raise the hints on the calendar alone because A FLOOR LAPSING IS NOT A PRICE CHANGE: OpenAI commits to holding a promotional price until at least the floor and never commits to raising it afterwards, so an audit that had doubled these on November 21 would have over-billed the model by 25% input / 50% output for six weeks. The trigger those audits named — an OBSERVED PUBLISHED RATE — has now arrived from two first-party pages at once: OpenAI's model page for this id shows $5/$30, and the ChatGPT Work/Codex token rate card lists $5.00 input / $0.50 cached / $30.00 output. That is also exactly the successor figure the November 23 audit had recorded from a single customer email, so the email was right and the rule still correctly declined to act on it until a page showed it. COSTING TRAFFIC ACROSS THE BOUNDARY NEEDS BOTH RATES: a request dated on or before roughly November 30, 2026 was billed $4/$20 with $0.40 cached input and must be reconstructed at those figures, not these — the reverse of the Gemini 4 Carbon trap in google.py, where the hints ran ahead of a scheduled step-up rather than behind an unscheduled one. OpenAI published no dated announcement of the restoration, so the exact switch moment is unknown and only the two endpoints are solid. ONE STALE MIRROR TO IGNORE when re-checking: help-lb.openai.com still serves $4/$0.40/$20 for this id, but it is a load-balancer copy that also omits GPT-6.2 Astra and the entire Terra/Luna tier, and the canonical help.openai.com article contradicts it. At $5/$30 this model now costs the same as GPT-5.5 (which previously undercut it on nothing and now ties it) and 62% of GPT-6.2 Astra's input price with 75% of its output ($8/$40) for a fraction of Astra's capability, so the case for keeping the entry rests on pinned workloads alone. RETIRING FROM CHATGPT ON DECEMBER 23, 2026, WHICH IS NOT AN API DATE: OpenAI's November 23, 2026 notice removes this model from ChatGPT's Chat tab and from ChatGPT Work and Codex on that date, and names no other surface. The API deprecations page still lists NO shutdown date for any GPT-5.6 id, and OpenAI's own reply on the announcement says this model stays reachable afterwards through Daybreak Blue. Do NOT delete this entry over December 23 — it is the same product-surface-vs-API split as gpt-5.5's October 14, 2026 ChatGPT retirement.",
         support_images=True,
         support_files=True,
         support_streaming=True,
@@ -816,15 +878,20 @@ OPENAI_MODELS: Dict[str, ModelConfig] = {
         maximum_output_tokens=128000,
         token_param_name="max_completion_tokens",
         supports_temperature=False,
-        input_cost_hint=4.0,
-        output_cost_hint=20.0,
-        cache_read_cost_hint=0.4,  # OpenAI cached input: 10% of input rate
-        cache_write_cost_hint=5.0,  # Explicit GPT-5.6 cache writes: 1.25x input
+        # STANDARD tier, restored on or before December 7, 2026 when the
+        # August 21, 2026 promotional $4/$20/$0.40 ended. Costing traffic dated
+        # on or before roughly November 30, 2026 must use the promotional rate
+        # instead; see this entry's description for why only the two endpoints
+        # are solid and the exact switch moment is not.
+        input_cost_hint=5.0,
+        output_cost_hint=30.0,
+        cache_read_cost_hint=0.5,  # OpenAI cached input: 10% of input rate
+        cache_write_cost_hint=6.25,  # Explicit GPT-5.6 cache writes: 1.25x input
     ),
     "gpt-5.6-terra": ModelConfig(
         model_identifier="gpt-5.6-terra",
         name="gpt-5.6-terra",
-        description="Legacy — succeeded by GPT-6.1 Terra (October 26, 2026), which is the mid-tier successor this entry spent three audits recording as nonexistent: OpenAI skipped Terra in the GPT-6 release (Astra, Sol and Luna only) and then brought the tier back one generation later. The successor is better on both axes at once — OpenAI measures it 15 percentage points higher at medium effort — and HALF the price or less ($1/$5 against the $2/$12 below), so this is kept for pinned workloads only and there is no cost argument left for it. The balanced mid-tier of the GPT-5.6 family (July 9, 2026), delivering strong reasoning and agentic performance at well under half the cost of GPT-5.6 Sol. A July 30, 2026 price cut lowered it to $2/$12 per 1M input/output tokens (from $2.50/$15). 1M context window. Migration is close to a drop-in — both take max_completion_tokens, reject the sampling parameters, and accept effort `none` — but re-cost it rather than assuming parity: GPT-6.1 Terra reads cached input at 5% of its input rate where this model reads at 10%. OpenAI announced no deprecation for this model alongside the GPT-6.1 Terra release, so it is superseded, not expiring, and has no published API shutdown date.",
+        description="Legacy — succeeded by GPT-6.1 Terra (October 26, 2026), which is the mid-tier successor this entry spent three audits recording as nonexistent: OpenAI skipped Terra in the GPT-6 release (Astra, Sol and Luna only) and then brought the tier back one generation later. The successor is better on both axes at once — OpenAI measures it 15 percentage points higher at medium effort — and HALF the price or less ($1/$5 against the $2/$12 below), so this is kept for pinned workloads only and there is no cost argument left for it. RETIRING FROM CHATGPT WORK AND CODEX ON DECEMBER 23, 2026, WHICH IS NOT AN API DATE: OpenAI's November 23, 2026 notice removes this model from ChatGPT Work and Codex on that date (GPT-5.6 Sol goes from the Chat tab the same day; GPT-5.6 Luna stays in Work and Codex). The notice names those product surfaces and nothing else, and the API deprecations page still lists NO shutdown date for any GPT-5.6 id, so do NOT delete this entry over December 23. The balanced mid-tier of the GPT-5.6 family (July 9, 2026), delivering strong reasoning and agentic performance at well under half the cost of GPT-5.6 Sol. A July 30, 2026 price cut lowered it to $2/$12 per 1M input/output tokens (from $2.50/$15). 1M context window. Migration is close to a drop-in — both take max_completion_tokens, reject the sampling parameters, and accept effort `none` — but re-cost it rather than assuming parity: GPT-6.1 Terra reads cached input at 5% of its input rate where this model reads at 10%. OpenAI announced no deprecation for this model alongside the GPT-6.1 Terra release, so it is superseded, not expiring, and has no published API shutdown date.",
         support_images=True,
         support_files=True,
         support_streaming=True,
@@ -863,7 +930,7 @@ OPENAI_MODELS: Dict[str, ModelConfig] = {
     "gpt-5.5": ModelConfig(
         model_identifier="gpt-5.5",
         name="gpt-5.5",
-        description="GPT-5.5 (released April 23, 2026) — previous flagship, superseded by GPT-5.6 Sol. Strong coding and agentic model (82.7% on Terminal-Bench 2.0, 58.6% on SWE-Bench Pro) with a 1M context window. Note that it is no longer the cheaper choice: at $5/$30 it costs more than GPT-5.6 Sol ($4/$20 since the August 21, 2026 cut) and 2.5x more than GPT-6 Sol ($2/$10), both of which are newer and more capable. Kept for pinned workloads only. Do NOT delete it over the October 14, 2026 dates — there are now TWO and neither touches this model's API availability. That day GPT-5.5 was retired from ChatGPT, ChatGPT Work and Codex, which OpenAI's release notes say explicitly does not affect API access; the same day OpenAI announced the January 14, 2027 API shutdown of the GPT-4 SERIES (gpt-4o, gpt-4o mini, gpt-4.1, gpt-4.1 mini — see those entries below), which does not include gpt-5.5. Neither gpt-5.5 nor any dated snapshot of it appears on OpenAI's deprecations page as of the October 19, 2026 audit, so it has no published API shutdown date.",
+        description="GPT-5.5 (released April 23, 2026) — previous flagship, superseded by GPT-5.6 Sol. Strong coding and agentic model (82.7% on Terminal-Bench 2.0, 58.6% on SWE-Bench Pro) with a 1M context window. Note that it is not the cheaper choice either: at $5/$30 it is 2.5x GPT-6 Sol's $2/$10, which is newer and more capable. ITS COMPARISON AGAINST GPT-5.6 SOL FLIPPED ON ITS OWN AT THE DECEMBER 7, 2026 AUDIT, WITHOUT THIS ENTRY'S PRICE MOVING: through roughly November 30, 2026 this model cost MORE than GPT-5.6 Sol, whose August 21, 2026 promotional rate was $4/$20; that promotion has now ended and Sol is back to $5/$30 with $0.50 cached input, so the two are IDENTICALLY PRICED on all three columns and the choice between them is capability-only (Sol is the newer and stronger of the pair, so it remains the better of two legacy entries). Earlier audits recorded this entry as the more expensive one, which is no longer true. Kept for pinned workloads only. Do NOT delete it over the October 14, 2026 dates — there are now TWO and neither touches this model's API availability. That day GPT-5.5 was retired from ChatGPT, ChatGPT Work and Codex, which OpenAI's release notes say explicitly does not affect API access; the same day OpenAI announced the January 14, 2027 API shutdown of the GPT-4 SERIES (gpt-4o, gpt-4o mini, gpt-4.1, gpt-4.1 mini — see those entries below), which does not include gpt-5.5. Neither gpt-5.5 nor any dated snapshot of it appears on OpenAI's deprecations page as of the October 19, 2026 audit, so it has no published API shutdown date.",
         support_images=True,
         support_files=True,
         support_streaming=True,

@@ -36,14 +36,15 @@ _CACHE_READ_RATIO_EXCEPTIONS: dict[str, float] = {
     # expect the next Gemini 4 model to need an entry here too.
     #
     # Each is a published figure rather than a misread column:
-    #   * gemini-4-argon  — $2 input against $0.10 cached through November 30,
+    #   * gemini-4-carbon — $2 input against $0.10 cached through November 30,
     #     2026, and $4 against $0.20 from December 1, which is what the catalog
-    #     now carries. 0.05x on both sides of the step-up, so the RATIO survived
+    #     carries. 0.05x on both sides of the step-up, so the RATIO survived
     #     the price change even though the rates did not — this test passed
     #     unchanged across it, which is exactly why it is written as a ratio.
     #     Google describes the same thing as "95% off" on the Gemini API.
-    #   * gemini-4-carbon — same rates and the same December 1 step-up as
-    #     Argon, so the same ratio held through it.
+    #     gemini-4-argon shared both rates and the same step-up at the same
+    #     ratio; its catalog entry was removed on December 7, 2026 (deprecated
+    #     and routed to Carbon), so it no longer needs a key here.
     #   * gemini-4-hydrogen — $1.50 input against $0.075 cached, and these
     #     are STANDARD rates with no announced step-up, so unlike the two above
     #     this pair of numbers is not expected to move at all.
@@ -58,7 +59,6 @@ _CACHE_READ_RATIO_EXCEPTIONS: dict[str, float] = {
     # the same figure as gemini-3.8-flash's and gemini-3.6-flash's, but it is
     # 0.05x of Hydrogen's $1.50 input and 0.1x of their $0.75. Identical cache
     # rate, different ratio, different tier.
-    "gemini-4-argon": 0.05,
     "gemini-4-carbon": 0.05,
     "gemini-4-neon": 0.05,
     "gemini-4-hydrogen": 0.05,
@@ -149,6 +149,32 @@ def test_routed_ids_still_report_sampling_params_as_ineffective():
         assert supports_temperature(name) is False, name
 
 
+def test_routed_ids_drop_sampling_params_through_their_release_suffixes():
+    # REGRESSION, found reviewing the gemini-4-argon removal. `supports_-
+    # temperature` resolves an unknown id by substring against the catalog and
+    # then falls back to `_NO_SAMPLING_PARAMS`, defaulting to True when neither
+    # matches. While a routed id was ALSO a catalog name its suffixed spellings
+    # were caught for free — "gemini-4-argon" is a substring of
+    # "gemini-4-argon-latest" — so removing the entry silently moved every
+    # suffixed spelling onto the exact-match fallback, which missed them and
+    # returned the permissive default. That would put a `temperature` on the
+    # wire for a model that ignores it: the silent no-op `_NO_SAMPLING_PARAMS`
+    # exists to prevent, reintroduced by a removal rather than by an addition.
+    #
+    # Asserted for all three routed ids, not just Argon, because the same gap
+    # was latent on the October 26, 2026 pair from the day they were removed.
+    for base in ("gemini-4-argon", "gemini-3.7-flash", "gemini-3.5-flash"):
+        for spelling in (
+            base,
+            f"{base}-latest",
+            f"{base}-001",
+            f"{base}-preview",
+            f"models/{base}-latest",
+            f"{base.upper()}-LATEST",
+        ):
+            assert supports_temperature(spelling) is False, spelling
+
+
 def test_sampling_params_are_dropped_from_gemini_3_6_onward():
     for name in ("gemini-4-carbon", "gemini-4-hydrogen", "gemini-4-argon",
                  "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"):
@@ -208,7 +234,7 @@ def test_gemini_4_hydrogen_carries_standard_not_introductory_rates():
     assert config.cache_read_cost_hint == 0.075
 
 
-def test_gemini_4_hydrogen_allows_twice_the_output_of_carbon_and_argon():
+def test_gemini_4_hydrogen_allows_twice_the_output_of_carbon():
     # Hydrogen does NOT share the Gemini 4 non-streaming cap: Google caps each
     # generation segment at 65,536 whether streaming or not and returns a
     # continuation token past it, where Argon and Carbon stop a non-streaming
@@ -217,8 +243,7 @@ def test_gemini_4_hydrogen_allows_twice_the_output_of_carbon_and_argon():
     hydrogen = GOOGLE_MODELS["gemini-4-hydrogen"]
     assert hydrogen.maximum_context_tokens == 1048576
     assert hydrogen.maximum_output_tokens == 65536
-    for sibling in ("gemini-4-argon", "gemini-4-carbon"):
-        assert GOOGLE_MODELS[sibling].maximum_output_tokens == 32768, sibling
+    assert GOOGLE_MODELS["gemini-4-carbon"].maximum_output_tokens == 32768
 
 
 def test_hydrogen_cache_rate_collides_with_the_flash_tier_at_a_different_ratio():
@@ -232,42 +257,52 @@ def test_hydrogen_cache_rate_collides_with_the_flash_tier_at_a_different_ratio()
     assert hydrogen.input_cost_hint == 2 * flash.input_cost_hint
 
 
-def test_gemini_4_argon_is_catalogued_at_its_post_step_up_standard_rate():
-    # Argon went generally available on October 13, 2026 and is reachable with
-    # an ordinary paid API key, which is what three earlier audits were waiting
-    # for. THE INTRODUCTORY TIER EXPIRES ON DECEMBER 1, 2026: $2 / $10 with
-    # cached input at $0.10 runs through November 30, 2026, and from that date
-    # Google charges $4 / $20 with cached input at $0.20. Doubled at the
-    # November 30, 2026 audit, a day ahead, on the same date as Carbon's, so
-    # the two stay price-identical. Leaving them at the introductory figures
-    # past the date would bill every Argon and Carbon request at half cost,
-    # which is the failure this test was written to force. These pinned
-    # assertions are also the real guard against the step-up being applied a
-    # SECOND time: a doubling to $8/$40 fails here, where the prose notes in
-    # google.py only warn.
-    config = GOOGLE_MODELS["gemini-4-argon"]
-    assert config.model_identifier == "models/gemini-4-argon"
+def test_gemini_4_argon_is_removed_and_routed_to_carbon():
+    # REMOVED ON DECEMBER 7, 2026. Google deprecated the id in its December 3,
+    # 2026 changelog and routes it to gemini-4-carbon from December 15, 2026,
+    # dropping it from AI Studio's picker on the same date. This is the second
+    # deprecated-with-automatic-routing case in this catalog after
+    # gemini-3.7-flash and gemini-3.5-flash, and it is handled identically: the
+    # ModelConfig goes, because two catalog rows that no request can tell apart
+    # is exactly what a routed alias becomes.
+    #
+    # The three assertions are the three things removal has to get right
+    # together, and the previous two Argon tests (pinned $4/$20/$0.20 rates and
+    # the 32,768 output cap) are folded into the first of them: the id must
+    # stop being a catalog entry, must keep resolving for callers still naming
+    # it, and must resolve to CARBON specifically rather than to nothing.
+    assert "gemini-4-argon" not in GOOGLE_MODELS
+    assert "models/gemini-4-argon" not in {c.model_identifier for c in GOOGLE_MODELS.values()}
+
+    # Still callable, so its sampling parameters must still read as ineffective
+    # rather than falling through to the True default for an unknown model —
+    # the regression the gemini-3.5-flash removal was written to prevent.
+    assert supports_temperature("gemini-4-argon") is False
+
+    # And the thinking scale a routed request actually gets is the target's.
+    assert thinking_levels("gemini-4-argon") == thinking_levels("gemini-4-carbon")
+    assert thinking_levels("gemini-4-argon") == ("low", "medium", "high")
+
+
+def test_argons_rates_survive_on_carbon_so_nothing_was_lost_in_the_removal():
+    # Argon and Carbon were price-identical, shared the context window, the
+    # non-streaming output cap and the thinking scale, which is why the removal
+    # could not mis-bill anything — the gemini-3.7-flash case, not the
+    # gemini-3.5-flash one. This pins the figures the deleted entry asserted
+    # onto the entry that now answers for it, so the December 1, 2026 step-up
+    # stays guarded against being un-applied OR applied a second time (a
+    # doubling to $8/$40 fails here) now that Argon's own test is gone.
+    config = GOOGLE_MODELS["gemini-4-carbon"]
     assert (config.input_cost_hint, config.output_cost_hint) == (4.0, 20.0)
     assert config.cache_read_cost_hint == 0.20
-
-
-def test_gemini_4_argon_caps_output_at_the_non_streaming_limit():
-    # Three numbers, and the catalog carries the smallest on purpose. A
-    # non-streaming direct-HTTP request returns at most 32,768 output tokens
-    # (Gemini 3.x allowed 65,536 there); streaming reaches 65,536; and
-    # 1,048,576 — which is also the shared context window — needs long decode
-    # and a `continuation_token` loop. GeminiClient's non-streaming path is a
-    # direct POST to `:generateContent`, so 65,536 here would advertise a
-    # ceiling that path cannot reach.
-    config = GOOGLE_MODELS["gemini-4-argon"]
     assert config.maximum_context_tokens == 1048576
     assert config.maximum_output_tokens == 32768
 
 
 def test_fairwind_gated_cyber_variants_stay_out_of_the_catalog():
-    # gemini-3.8-flash-cyber and gemini-4-argon-cyber-permissive are served
+    # gemini-3.8-flash-cyber and gemini-4-carbon-cyber-permissive are served
     # only to Google's Fairwind programme, so they would fail for every key
-    # this catalog serves — Argon's own GA does not bring its cyber sibling in.
+    # this catalog serves — Carbon's own GA does not bring its cyber sibling in.
     assert not any("cyber" in name for name in GOOGLE_MODELS)
 
 
@@ -291,8 +326,11 @@ def test_every_catalogued_model_declares_its_thinking_levels(name):
         # 3.1 Pro, which has no `minimal`.
         ("gemini-3.1-pro-preview", ("low", "medium", "high")),
         ("models/gemini-3.1-pro", ("low", "medium", "high")),
+        # Routed ids take the scale of the model that answers them. Argon is
+        # one since December 7, 2026, and Carbon's scale is the same
+        # LOW/MEDIUM/HIGH its own entry declared, so these expectations did not
+        # change when the entry was removed — only the path that produces them.
         ("GEMINI-4-ARGON", ("low", "medium", "high")),
-        # Routed ids take the scale of the model that answers them.
         ("gemini-3.7-flash", ("low", "medium", "high")),
         ("gemini-3.5-flash", ("minimal", "low", "medium", "high")),
         # Release suffixes name the same model, routed ids included.

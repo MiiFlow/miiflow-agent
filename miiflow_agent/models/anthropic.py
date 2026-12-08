@@ -122,6 +122,10 @@ from .base import ModelConfig, ParameterConfig, ParameterType
 #     onboarding a model weeks from its floor would be pointless), and when
 #     that date passes with the model still Active it will be the second
 #     demonstration after Haiku 4.5 that these floors are not shutdowns.
+#     [THAT PREDICTION DID NOT COME TRUE — CORRECTED AT THE DECEMBER 7, 2026
+#     AUDIT: Anthropic deprecated Opus 4.5 on November 23, 2026, one day BEFORE
+#     the floor, for a January 22, 2027 retirement. The floor still proved to
+#     be no shutdown, but the model did not stay Active past it.]
 # No new model, no price move and no new deprecation or retirement in the week
 # to November 4.
 #
@@ -176,7 +180,9 @@ from .base import ModelConfig, ParameterConfig, ParameterType
 # still Deprecated for retirement on November 30, 2026. Neither is catalogued.
 # When the Opus 4.5 floor passes with the model still Active it will be the
 # second worked demonstration, after Haiku 4.5, that these floors are not
-# shutdown dates.
+# shutdown dates. [SAME CORRECTION AS ABOVE, DECEMBER 7, 2026: it did not stay
+# Active — a real dated notice arrived on November 23, 2026 for a January 22,
+# 2027 retirement. Haiku 4.5 remains the only standing demonstration.]
 #
 # THE HOST SITUATION IS UNCHANGED: platform.claude.com is still the only
 # provider documentation this environment can read, every openai.com host and
@@ -245,7 +251,9 @@ from .base import ModelConfig, ParameterConfig, ParameterType
 # Active on its "not sooner than November 24, 2026" floor, now eight days out
 # and still the nearest Anthropic date of any kind; claude-sonnet-4-5-20250929
 # is still Deprecated for retirement on November 30, 2026. Neither is
-# catalogued. Haiku 4.5 is now THIRTY-TWO DAYS past its own floor and still
+# catalogued. [CORRECTED AT THE DECEMBER 7, 2026 AUDIT: the Opus 4.5 half
+# stopped being true on November 23, 2026, when Anthropic deprecated it for a
+# January 22, 2027 retirement. Read as written on November 16, not as current.] Haiku 4.5 is now THIRTY-TWO DAYS past its own floor and still
 # listed Active with no deprecation date, so the reasoning in its entry
 # continues to hold and the October 29 consumer-surface removal still has no API
 # counterpart.
@@ -259,6 +267,66 @@ from .base import ModelConfig, ParameterConfig, ParameterType
 # file is first-party-verified and the OpenAI and Google catalogs are carried
 # entirely on search-result corroboration — do not present a cross-provider
 # price comparison drawn from all three as equally evidenced.
+#
+# THE DECEMBER 7, 2026 AUDIT read all three first-party pages again — the models
+# overview, the pricing page and the deprecations page, all on
+# platform.claude.com — and NO PRICE, CONTEXT WINDOW, OUTPUT CAP OR CAPABILITY
+# FLAG CHANGED on any of the thirteen entries. Every rate in this file was
+# checked against all five columns of the pricing table (base input, 5m cache
+# write, 1h cache write, cache hit, output) and all thirteen match, including
+# the 0.025x cache-read ratio on the Fable 5.x pair, the 0.05x on Opus 5.5 and
+# Sonnet 5.5, the 0.1x everywhere else, and Sonnet 5's footnote still calling
+# $2/$10 the standard price after the cancelled September 1 increase. Claude
+# Fable 5.2 is still the newest Claude model and Claude Opus 5.5 still the
+# recommended starting point; no Claude model this catalog carries is listed
+# Deprecated, and the Mythos line (5.2, 5.1, 5) stays deliberately absent
+# because it is limited to organizations verified through Anthropic's
+# verification programmes. NOTHING WAS ADDED OR REMOVED.
+#
+# ONE CORRECTION THIS AUDIT MADE, and it is to an ARGUMENT rather than a number,
+# which is why it survived two audits unnoticed: the November 23 and 30 notes
+# above and the Haiku 4.5 entry below both recorded claude-opus-4-5-20251101 as
+# "still Active" on a passed retirement floor, and used it as the live example
+# of "a retirement floor is not a date at all". IT WAS ALREADY DEPRECATED WHEN
+# THE NOVEMBER 30 AUDIT SAID THAT. Anthropic notified developers on
+# NOVEMBER 23, 2026 — the same day as that audit — of an Opus 4.5 retirement on
+# JANUARY 22, 2027, naming claude-opus-5-5 as the replacement, and the
+# deprecations table now carries it as Deprecated with that date. The floor
+# ("not sooner than November 24, 2026") and the notice therefore landed within
+# a day of each other.
+#   * WHY THIS MATTERS AND IS NOT PEDANTRY: the corrected fact points the SAME
+#     WAY as the argument it was cited for, but it is now a far better example
+#     of it. Opus 4.5 is no longer "a floor that passed with nothing happening";
+#     it is a second confirmed instance of the pattern the Haiku 4.5 entry
+#     predicts — a floor lapsing, then a REAL dated notice arriving separately,
+#     roughly 60 days ahead of the retirement (November 23 to January 22 is 60
+#     days, matching Sonnet 4.5's 61). So the distinction holds: a DEPRECATION
+#     DATE is honoured, a RETIREMENT FLOOR is not a date. What changes is that
+#     the floor is now evidence of nothing at all, rather than evidence of
+#     safety.
+#   * WHAT IT DOES NOT CHANGE: Opus 4.5 is not catalogued here, so no entry
+#     needed adding or removing, and HAIKU 4.5 IS STILL ACTIVE — re-read
+#     directly on this date, with no deprecation date and no retirement date,
+#     FIFTY-THREE days past its own October 15, 2026 floor. Its entry still
+#     stands and must not be removed over the stale floor; the signal to drop
+#     it remains the arrival of a real date.
+#
+# THE NEAREST ANTHROPIC DATE OF ANY KIND IS NOW JANUARY 22, 2027 (Opus 4.5's
+# retirement, not catalogued here). claude-sonnet-4-5-20250929 retired on
+# schedule on November 30, 2026 and the table now shows it Retired, which is the
+# dated-notice half of the distinction above arriving exactly as announced; it
+# remains available as a deprecated model on Amazon Bedrock's bedrock-runtime
+# endpoint, which is a partner lifecycle and not Anthropic's.
+#
+# SOURCING, DECEMBER 7, 2026: unchanged and the gap is now at its widest.
+# platform.claude.com is still the only provider documentation this environment
+# can read; docs.claude.com 302s to it and that redirect works. Every
+# openai.com host (platform, help, developers, openai.com itself) and every
+# Google host (ai.google.dev, aistudio.google.com, blog.google) fail to resolve,
+# and cloud.google.com still serves the Vertex pricing path as a contentless
+# shell. So this file is first-party-verified for the eighth audit running and
+# the other two are not — do not present a cross-provider price comparison
+# drawn from all three as equally evidenced.
 
 ANTHROPIC_MODELS: Dict[str, ModelConfig] = {
     # Ordered newest-first on purpose: `_resolve_model_name`'s third tier is a
@@ -551,7 +619,7 @@ ANTHROPIC_MODELS: Dict[str, ModelConfig] = {
     "claude-haiku-4.5": ModelConfig(
         model_identifier="claude-haiku-4-5-20251001",
         name="claude-haiku-4.5",
-        description="Legacy — succeeded by Claude Haiku 5.5 (October 7, 2026), which beats it on every axis in this config at once: 1M context against 200K, 128K max output against 64K, adaptive thinking with effort against extended-thinking-only, and a tenth the headline price ($0.10/$0.50 against $1/$5). Kept for pinned workloads only, and for the narrow cases where it is still the better fit: it is the last Haiku to accept `temperature`/`top_p`/`top_k`, the last to take manual `budget_tokens` thinking, the last to accept an assistant prefill, the only one with flat (non-prompt-length-tiered) pricing, and the only one with Priority Tier. The only model here on extended thinking only: it rejects adaptive thinking and the effort parameter with a 400. 200K context window. ITS RETIREMENT FLOOR HAS NOW PASSED — \"not sooner than October 15, 2026\" — and the model is still Active, which is the clearest demonstration available that the floor was never a shutdown date. The deprecations table was last re-read directly on November 23, 2026, and nothing had changed at the November 30, 2026 audit, FORTY-SIX days past the floor: this model is still listed Active with no deprecation date and no retirement date, as is every other model in this catalog, and Anthropic gives at least 60 days' notice before retiring a public model, so the earliest it can now retire is roughly 60 days after a notice that still has not been sent. The same read shows what the notice looks like when it does come, on two models this catalog does not carry: Claude Sonnet 4.5 was Deprecated with a November 30, 2026 retirement — WHICH IS TODAY, at the November 30, 2026 audit, so that is a real retirement arriving on its announced date and the proof that a dated notice means what it says — and Claude Opus 4.5 was still Active against a retirement floor of November 24, 2026, which has now passed SIX DAYS AGO with the model still Active. The two together are the whole distinction this entry rests on: a DEPRECATION DATE is honoured (Sonnet 4.5, today), a RETIREMENT FLOOR is not a date at all (Opus 4.5, passed; and this model, 46 days past its own). Neither model is carried here, but the Sonnet 4.5 row is the shape to expect in this one. Do NOT read the stale floor as grounds to remove the entry. Now that a successor exists, expect the notice in the shape of the one Anthropic sent on September 30, 2026 — Sonnet 4.5 deprecated for a November 30, 2026 retirement, 61 days out, replacement claude-sonnet-5-5 — and treat the arrival of a real date, not the passing of this floor, as the signal to drop it. Migration is not a model-id swap: recount tokens (Haiku 5.5's tokenizer emits ~30% more for the same text, so a `max_tokens` tuned here will truncate), drop the sampling parameters and any prefill, and re-cost long prompts against Haiku 5.5's over-100K tier.",
+        description="Legacy — succeeded by Claude Haiku 5.5 (October 7, 2026), which beats it on every axis in this config at once: 1M context against 200K, 128K max output against 64K, adaptive thinking with effort against extended-thinking-only, and a tenth the headline price ($0.10/$0.50 against $1/$5). Kept for pinned workloads only, and for the narrow cases where it is still the better fit: it is the last Haiku to accept `temperature`/`top_p`/`top_k`, the last to take manual `budget_tokens` thinking, the last to accept an assistant prefill, the only one with flat (non-prompt-length-tiered) pricing, and the only one with Priority Tier. The only model here on extended thinking only: it rejects adaptive thinking and the effort parameter with a 400. 200K context window. ITS RETIREMENT FLOOR HAS NOW PASSED — \"not sooner than October 15, 2026\" — and the model is still Active, which is the clearest demonstration available that the floor was never a shutdown date. The deprecations table was re-read directly on December 7, 2026 and nothing had changed, FIFTY-THREE days past the floor: this model is still listed Active with no deprecation date and no retirement date, as is every other model in this catalog, and Anthropic gives at least 60 days' notice before retiring a public model, so the earliest it can now retire is roughly 60 days after a notice that still has not been sent. The same read shows what the notice looks like when it does come, on two models this catalog does not carry, and BOTH HAVE NOW ARRIVED AS DATED NOTICES — which is a correction to what the November 30, 2026 audit wrote here. Claude Sonnet 4.5 was Deprecated for a November 30, 2026 retirement and RETIRED ON THAT DATE; the table now shows it Retired, so a dated notice means exactly what it says. Claude Opus 4.5 was described here as \"still Active\" against a passed retirement floor of November 24, 2026 — THAT WAS ALREADY WRONG WHEN IT WAS WRITTEN: Anthropic notified developers on NOVEMBER 23, 2026, the day before the floor, of an Opus 4.5 retirement on JANUARY 22, 2027 with claude-opus-5-5 as the replacement, and the table carries it as Deprecated with that date. The two together are still the whole distinction this entry rests on, and the correction sharpens it rather than weakening it: a DEPRECATION DATE is honoured (Sonnet 4.5, retired on schedule), a RETIREMENT FLOOR is not a date at all — and Opus 4.5 now shows the full sequence, a floor lapsing with nothing attached to it and then a separate real notice ~60 days ahead of the retirement (November 23 to January 22 is 60 days; Sonnet 4.5's was 61). So the floor passing is evidence of NOTHING, in either direction, which is the point. Neither model is carried here, but those two rows are the shape to expect in this one. Do NOT read this model's stale floor as grounds to remove the entry, and do NOT read Opus 4.5's notice as reaching it: they are separate models on separate schedules. Now that a successor exists, expect the notice in the shape of the one Anthropic sent on September 30, 2026 — Sonnet 4.5 deprecated for a November 30, 2026 retirement, 61 days out, replacement claude-sonnet-5-5 — and treat the arrival of a real date, not the passing of this floor, as the signal to drop it. Migration is not a model-id swap: recount tokens (Haiku 5.5's tokenizer emits ~30% more for the same text, so a `max_tokens` tuned here will truncate), drop the sampling parameters and any prefill, and re-cost long prompts against Haiku 5.5's over-100K tier.",
         support_images=True,
         support_files=True,
         support_streaming=True,

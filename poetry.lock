@@ -2547,15 +2547,15 @@ voice-helpers = ["numpy (>=2.0.2)", "sounddevice (>=0.5.1)"]
 
 [[package]]
 name = "openinference-instrumentation"
-version = "0.1.83"
+version = "0.1.84"
 description = "OpenInference instrumentation utilities"
 optional = true
 python-versions = "<3.16,>=3.10"
 groups = ["main"]
-markers = "extra == \"all\" or extra == \"observability\""
+markers = "extra == \"observability\" or extra == \"all\""
 files = [
-    {file = "openinference_instrumentation-0.1.83-py3-none-any.whl", hash = "sha256:d596516d8067bccf63f38a46647487b78c600f64aab95ad7c9259c79cd724733"},
-    {file = "openinference_instrumentation-0.1.83.tar.gz", hash = "sha256:b7d63f0ae1aafd49cf03a69231a42d267d80d01d0cabbffcf6906990115d0367"},
+    {file = "openinference_instrumentation-0.1.84-py3-none-any.whl", hash = "sha256:9f721eb6caf3473769fb223f3702042c3212e389c2cb51c54161a37026f264fe"},
+    {file = "openinference_instrumentation-0.1.84.tar.gz", hash = "sha256:427f82a5b59702d684786dca0f24e4fd7baf6d273b4f18d7991dfa921bc77890"},
 ]
 
 [package.dependencies]
@@ -2619,20 +2619,20 @@ test = ["google-genai (>=2.0.0)", "opentelemetry-sdk"]
 
 [[package]]
 name = "openinference-instrumentation-openai"
-version = "0.1.77"
+version = "0.1.78"
 description = "OpenInference OpenAI Instrumentation"
 optional = true
 python-versions = "<3.16,>=3.10"
 groups = ["main"]
 markers = "extra == \"all\" or extra == \"observability\""
 files = [
-    {file = "openinference_instrumentation_openai-0.1.77-py3-none-any.whl", hash = "sha256:9ed63a20336ce1e3578addf495b3355ef316fae4d0d914893e69c3e04a3163e0"},
-    {file = "openinference_instrumentation_openai-0.1.77.tar.gz", hash = "sha256:fa92e43e86fba032a3d5747499cc1f3f479b5eeee1e75345bcbf985fb6cda7eb"},
+    {file = "openinference_instrumentation_openai-0.1.78-py3-none-any.whl", hash = "sha256:7224405c5573f9131300a1a610223261ae9f4e9557ddb7360773d99655385508"},
+    {file = "openinference_instrumentation_openai-0.1.78.tar.gz", hash = "sha256:8c2e8a9b6ca6d7059499b26d0205a60f1cb1bde45fbcdf86be8f33d9ebc0695f"},
 ]
 
 [package.dependencies]
 anyio = ">=3.5.0"
-openinference-instrumentation = ">=0.1.82"
+openinference-instrumentation = ">=0.1.83"
 openinference-semantic-conventions = ">=0.1.46"
 opentelemetry-api = "*"
 opentelemetry-instrumentation = "*"
@@ -4970,7 +4970,7 @@ repair = ["scikit-learn (>=1.0)", "scipy (>=1.6.3)"]
 
 [extras]
 agui = ["ag-ui-protocol"]
-all = ["Pillow", "PyMuPDF", "ag-ui-protocol", "google-genai", "groq", "mcp", "mistralai", "openinference-instrumentation-anthropic", "openinference-instrumentation-google-genai", "openinference-instrumentation-openai", "opentelemetry-api", "opentelemetry-exporter-otlp", "opentelemetry-sdk", "prometheus-client", "yfinance"]
+all = ["Pillow", "PyMuPDF", "ag-ui-protocol", "google-genai", "groq", "mcp", "mistralai", "openinference-instrumentation-anthropic", "openinference-instrumentation-google-genai", "openinference-instrumentation", "openinference-instrumentation-openai", "opentelemetry-api", "opentelemetry-exporter-otlp", "opentelemetry-sdk", "prometheus-client", "yfinance"]
 examples = ["yfinance"]
 google = ["google-genai"]
 groq = ["groq"]
@@ -4978,10 +4978,10 @@ images = ["Pillow"]
 mcp = ["mcp"]
 mistral = ["mistralai"]
 multimedia = ["Pillow", "PyMuPDF"]
-observability = ["openinference-instrumentation-anthropic", "openinference-instrumentation-google-genai", "openinference-instrumentation-openai", "opentelemetry-api", "opentelemetry-exporter-otlp", "opentelemetry-sdk", "prometheus-client"]
+observability = ["openinference-instrumentation-anthropic", "openinference-instrumentation-google-genai", "openinference-instrumentation", "openinference-instrumentation-openai", "opentelemetry-api", "opentelemetry-exporter-otlp", "opentelemetry-sdk", "prometheus-client"]
 pdf = ["PyMuPDF"]
 
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.11.5,<3.13"
-content-hash = "5ca57f4a95f78eb86a863a5728d6ce74e09364d45095afbae3a2f4e2272978e3"
+content-hash = "540ca5927ec55e25c13fb6fba647ed35c68d9d2aba8691d5d9857230b7c4fe0e"

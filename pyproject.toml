@@ -92,6 +92,8 @@ prometheus-client = { version = "^0.26.0", optional = true }
 # Phoenix as a service (`docker run arizephoenix/phoenix`).
 
 # OpenInference auto-instrumentation
+# New instrumentors import get_current_trace_config, introduced in 0.1.84.
+openinference-instrumentation = { version = ">=0.1.84,<0.2", optional = true }
 openinference-instrumentation-openai = { version = "^0.1.12", optional = true }
 openinference-instrumentation-anthropic = { version = "^1.1.2", optional = true }
 openinference-instrumentation-google-genai = { version = "^1.4.13", optional = true }
@@ -117,8 +119,8 @@ images = ["Pillow"]
 examples = ["yfinance"]
 mcp = ["mcp"]
 agui = ["ag-ui-protocol"]
-observability = ["opentelemetry-api", "opentelemetry-sdk", "opentelemetry-exporter-otlp", "prometheus-client", "openinference-instrumentation-openai", "openinference-instrumentation-anthropic", "openinference-instrumentation-google-genai"]
-all = ["groq", "google-genai", "mistralai", "PyMuPDF", "Pillow", "yfinance", "mcp", "ag-ui-protocol", "opentelemetry-api", "opentelemetry-sdk", "opentelemetry-exporter-otlp", "prometheus-client", "openinference-instrumentation-openai", "openinference-instrumentation-anthropic", "openinference-instrumentation-google-genai"]
+observability = ["opentelemetry-api", "opentelemetry-sdk", "opentelemetry-exporter-otlp", "prometheus-client", "openinference-instrumentation", "openinference-instrumentation-openai", "openinference-instrumentation-anthropic", "openinference-instrumentation-google-genai"]
+all = ["groq", "google-genai", "mistralai", "PyMuPDF", "Pillow", "yfinance", "mcp", "ag-ui-protocol", "opentelemetry-api", "opentelemetry-sdk", "opentelemetry-exporter-otlp", "prometheus-client", "openinference-instrumentation", "openinference-instrumentation-openai", "openinference-instrumentation-anthropic", "openinference-instrumentation-google-genai"]
 
 [build-system]
 requires = ["poetry-core"]

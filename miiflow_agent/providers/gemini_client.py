@@ -56,7 +56,20 @@ from ..core.schema_normalizer import SchemaMode, normalize_json_schema
 from ..utils.document_text import document_to_text
 from ..core.stream_normalizer import GeminiStreamNormalizer, gemini_call_id
 from ..core.streaming import StreamChunk
-from ..utils.image import image_url_to_bytes
+from ..utils.image import data_uri_to_base64_and_mimetype, image_url_to_bytes
+from ..utils.public_http import public_async_http_client
+from ..utils.url_validator import URLSecurityError, validate_external_url
+
+GEMINI_MAX_INLINE_BYTES = 20 * 1024 * 1024
+
+
+def _estimated_base64_bytes(b64_data: str) -> int:
+    """Decoded byte count of a base64 payload without allocating a copy."""
+    cleaned = "".join(b64_data.split())
+    if not cleaned:
+        return 0
+    padding = 2 if cleaned.endswith("==") else (1 if cleaned.endswith("=") else 0)
+    return max(0, (len(cleaned) * 3) // 4 - padding)
 
 
 def _http_error(status_code: int, body: str) -> MiiflowLLMError:
@@ -408,6 +421,113 @@ class GeminiClient(ModelClient):
             return "\n\n".join(system_parts)
         return None
 
+    async def _convert_document_block(
+        self, block: DocumentBlock
+    ) -> List[Dict[str, Any]]:
+        """Convert a DocumentBlock into Gemini parts.
+
+        Gemini natively understands ``application/pdf`` in ``inline_data`` up to
+        20 MiB (including scanned/image-only PDFs, tables, and visual layout).
+        Oversized PDFs (>20 MiB) and non-PDF documents fall back to text extraction.
+        """
+        url = block.document_url or ""
+        normalized_type = (block.document_type or "").strip().lower()
+        is_pdf = normalized_type in ("pdf", "application/pdf") or url.startswith(
+            "data:application/pdf"
+        )
+        fallback_type = "pdf" if is_pdf else block.document_type
+        file_size = (block.metadata or {}).get("file_size")
+
+        def _pdf_parts(b64_data: str) -> List[Dict[str, Any]]:
+            result: List[Dict[str, Any]] = [
+                {"inline_data": {"mime_type": "application/pdf", "data": b64_data}}
+            ]
+            if block.filename:
+                result.append({"text": f"[Attached PDF: {block.filename}]"})
+            return result
+
+        if url.startswith("data:"):
+            try:
+                b64_data, mime_type = data_uri_to_base64_and_mimetype(url)
+                b64_clean = "".join(b64_data.split())
+                decoded_len = _estimated_base64_bytes(b64_clean)
+                effective_size = (
+                    max(int(file_size), decoded_len)
+                    if isinstance(file_size, (int, float))
+                    else decoded_len
+                )
+                if (
+                    (is_pdf or mime_type == "application/pdf")
+                    and mime_type == "application/pdf"
+                    and 0 < effective_size <= GEMINI_MAX_INLINE_BYTES
+                ):
+                    return _pdf_parts(b64_clean)
+            except ValueError:
+                pass
+        elif is_pdf and url:
+            if not (
+                isinstance(file_size, (int, float))
+                and file_size > GEMINI_MAX_INLINE_BYTES
+            ):
+                is_valid, error_msg = validate_external_url(url)
+                if not is_valid:
+                    return [
+                        {
+                            "text": (
+                                f"[Error processing document"
+                                f"{' ' + block.filename if block.filename else ''}: "
+                                f"{URLSecurityError(f'URL security check failed: {error_msg}')}]"
+                            )
+                        }
+                    ]
+                try:
+                    oversize = False
+                    chunks: List[bytes] = []
+                    total = 0
+                    async with public_async_http_client(
+                        timeout=self.timeout, follow_redirects=True
+                    ) as client:
+                        async with client.stream("GET", url) as response:
+                            final_url = str(getattr(response, "url", "") or url)
+                            if final_url != url:
+                                final_ok, final_err = validate_external_url(final_url)
+                                if not final_ok:
+                                    raise URLSecurityError(
+                                        f"Redirect URL security check failed: {final_err}"
+                                    )
+                            response.raise_for_status()
+                            content_length = response.headers.get("content-length")
+                            if content_length and content_length.isdigit():
+                                if int(content_length) > GEMINI_MAX_INLINE_BYTES:
+                                    oversize = True
+                            if not oversize:
+                                async for chunk in response.aiter_bytes(chunk_size=16384):
+                                    total += len(chunk)
+                                    if total > GEMINI_MAX_INLINE_BYTES:
+                                        oversize = True
+                                        break
+                                    chunks.append(chunk)
+                    if not oversize:
+                        pdf_bytes = b"".join(chunks)
+                        if pdf_bytes.startswith(b"%PDF-"):
+                            return _pdf_parts(
+                                base64.b64encode(pdf_bytes).decode("ascii")
+                            )
+                except Exception as exc:  # noqa: BLE001
+                    return [
+                        {
+                            "text": (
+                                f"[Error processing document"
+                                f"{' ' + block.filename if block.filename else ''}: {exc}]"
+                            )
+                        }
+                    ]
+
+        text = await asyncio.to_thread(
+            document_to_text, url, fallback_type, block.filename
+        )
+        return [{"text": text}]
+
     async def _convert_messages_to_gemini_format(
         self, messages: List[Message]
     ) -> List[Dict[str, Any]]:
@@ -457,10 +577,9 @@ class GeminiClient(ModelClient):
                                 video_bytes, sniffed_mime = await image_url_to_bytes(
                                     block.video_url, timeout=self.timeout, resize=False
                                 )
-                                # Cap inline at 20 MiB. Gemini supports videos inline up to ~20MB
+                                # Cap inline at 20 MiB. Gemini supports media inline up to ~20MB
                                 # in a single request; larger files require the Files API (out of scope v1).
-                                max_inline = 20 * 1024 * 1024
-                                if len(video_bytes) > max_inline:
+                                if len(video_bytes) > GEMINI_MAX_INLINE_BYTES:
                                     parts.append(
                                         {
                                             "text": (
@@ -482,13 +601,7 @@ class GeminiClient(ModelClient):
                                     }
                                 )
                         elif isinstance(block, DocumentBlock):
-                            parts.append(
-                                {
-                                    "text": document_to_text(
-                                        block.document_url, block.document_type, block.filename
-                                    )
-                                }
-                            )
+                            parts.extend(await self._convert_document_block(block))
 
                 # Consolidate consecutive USER messages
                 if gemini_messages and gemini_messages[-1]["role"] == "user":
@@ -607,8 +720,7 @@ class GeminiClient(ModelClient):
                             video_bytes, sniffed_mime = await image_url_to_bytes(
                                 block.video_url, timeout=self.timeout, resize=False
                             )
-                            max_inline = 20 * 1024 * 1024
-                            if len(video_bytes) > max_inline:
+                            if len(video_bytes) > GEMINI_MAX_INLINE_BYTES:
                                 return {
                                     "text": (
                                         f"[Video too large to inline: {block.video_url} "
@@ -627,8 +739,19 @@ class GeminiClient(ModelClient):
                                 "text": f"[Video failed to load: {block.video_url}. Error: {str(e)}]"
                             }
 
+                    async def _fetch_document(block: "DocumentBlock") -> Dict[str, Any]:
+                        doc_parts = await self._convert_document_block(block)
+                        inline_parts = [p for p in doc_parts if "inline_data" in p]
+                        texts = [p["text"] for p in doc_parts if "text" in p and p["text"]]
+                        out: Dict[str, Any] = {}
+                        if inline_parts:
+                            out["parts"] = inline_parts
+                        if texts:
+                            out["text"] = "\n".join(texts)
+                        return out
+
                     fetch_tasks: List[Any] = []
-                    block_kinds: List[str] = []  # parallel tracker: "text", "image", "video"
+                    block_kinds: List[str] = []  # parallel tracker: "text", "image", "video", "document"
                     text_indices: List[str] = []  # pre-fetch text entries
                     for block in message.content:
                         if isinstance(block, TextBlock):
@@ -643,6 +766,10 @@ class GeminiClient(ModelClient):
                             block_kinds.append("video")
                             text_indices.append("")
                             fetch_tasks.append(_fetch_video(block))
+                        elif isinstance(block, DocumentBlock):
+                            block_kinds.append("document")
+                            text_indices.append("")
+                            fetch_tasks.append(_fetch_document(block))
                         else:
                             block_kinds.append("skip")
                             text_indices.append("")
@@ -658,11 +785,13 @@ class GeminiClient(ModelClient):
                             if preset_text:
                                 text_chunks.append(preset_text)
                             continue
-                        if kind in ("image", "video"):
+                        if kind in ("image", "video", "document"):
                             outcome = next(fetched_iter)
                             if "part" in outcome:
                                 extra_parts.append(outcome["part"])
-                            elif "text" in outcome:
+                            if "parts" in outcome:
+                                extra_parts.extend(outcome["parts"])
+                            if "text" in outcome:
                                 text_chunks.append(outcome["text"])
 
                     result_content = "\n".join(text_chunks) if text_chunks else "[see attached media]"

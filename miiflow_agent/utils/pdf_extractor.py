@@ -5,7 +5,7 @@ import io
 import logging
 import os
 import tempfile
-from typing import Dict, Any, Optional, List
+from typing import Dict, Any, Optional, List, Union
 
 from .public_http import get_media, public_http_client
 import pymupdf
@@ -15,37 +15,50 @@ from miiflow_agent.utils.url_validator import validate_external_url, URLSecurity
 logger = logging.getLogger(__name__)
 
 
-def extract_pdf_text(pdf_data: str, use_ocr: bool = True, max_size_mb: int = 100) -> Dict[str, Any]:
+def _load_pdf_bytes(pdf_data: Union[str, bytes], max_size_mb: int = 100) -> bytes:
+    """Resolve raw bytes, a base64 PDF data URI, or a validated external URL to PDF bytes."""
+    max_bytes = max_size_mb * 1024 * 1024
+    if isinstance(pdf_data, (bytes, bytearray)):
+        pdf_bytes = bytes(pdf_data)
+        if len(pdf_bytes) > max_bytes:
+            raise ValueError(f"PDF too large: {len(pdf_bytes)} bytes (max: {max_size_mb}MB)")
+        return pdf_bytes
+    if pdf_data.startswith("data:application/pdf;base64,"):
+        pdf_bytes = base64.b64decode(pdf_data.split(",", 1)[1])
+        if len(pdf_bytes) > max_bytes:
+            raise ValueError(f"PDF too large: {len(pdf_bytes)} bytes (max: {max_size_mb}MB)")
+        return pdf_bytes
+    if pdf_data.startswith("data:"):
+        raise ValueError("Unsupported data URI format. Expected PDF base64.")
+
+    is_valid, error_msg = validate_external_url(pdf_data)
+    if not is_valid:
+        raise URLSecurityError(f"URL security check failed: {error_msg}")
+
+    chunks: List[bytes] = []
+    total = 0
+    with public_http_client(timeout=30) as client, client.stream("GET", pdf_data) as response:
+        response.raise_for_status()
+        content_length = response.headers.get("content-length")
+        if content_length:
+            size = int(content_length)
+            if size > max_bytes:
+                raise ValueError(f"PDF too large: {size} bytes (max: {max_size_mb}MB)")
+        for chunk in response.iter_bytes(chunk_size=8192):
+            total += len(chunk)
+            if total > max_bytes:
+                raise ValueError(f"PDF size limit exceeded during download (max: {max_size_mb}MB)")
+            chunks.append(chunk)
+    return b"".join(chunks)
+
+
+def extract_pdf_text(
+    pdf_data: Union[str, bytes], use_ocr: bool = True, max_size_mb: int = 100
+) -> Dict[str, Any]:
     """Extract text from PDF with OCR support for scanned documents."""
     
     try:
-        if pdf_data.startswith("data:application/pdf;base64,"):
-            pdf_bytes = base64.b64decode(pdf_data.split(",")[1])
-            
-            if len(pdf_bytes) > max_size_mb * 1024 * 1024:
-                raise ValueError(f"PDF too large: {len(pdf_bytes)} bytes (max: {max_size_mb}MB)")
-                
-        elif pdf_data.startswith("data:"):
-            raise ValueError("Unsupported data URI format. Expected PDF base64.")
-        else:
-            is_valid, error_msg = validate_external_url(pdf_data)
-            if not is_valid:
-                raise URLSecurityError(f"URL security check failed: {error_msg}")
-            
-            pdf_bytes = b''
-            with public_http_client(timeout=30) as client, client.stream("GET", pdf_data) as response:
-                response.raise_for_status()
-                
-                content_length = response.headers.get('content-length')
-                if content_length:
-                    size = int(content_length)
-                    if size > max_size_mb * 1024 * 1024:
-                        raise ValueError(f"PDF too large: {size} bytes (max: {max_size_mb}MB)")
-                
-                for chunk in response.iter_bytes(chunk_size=8192):
-                    pdf_bytes += chunk
-                    if len(pdf_bytes) > max_size_mb * 1024 * 1024:
-                        raise ValueError(f"PDF size limit exceeded during download (max: {max_size_mb}MB)")
+        pdf_bytes = _load_pdf_bytes(pdf_data, max_size_mb=max_size_mb)
         
         doc = pymupdf.open("pdf", pdf_bytes)
         
@@ -141,7 +154,7 @@ def _extract_with_ocr(doc, pdf_bytes: bytes) -> Dict[str, Any]:
             img = Image.open(io.BytesIO(img_data))
             
             try:
-                custom_config = r'--oem 3 --psm 6 -c tessedit_char_whitelist=ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,!?;:\-()[]{}\'\"/@#$%^&*+=<>~`| '
+                custom_config = r"--oem 3 --psm 6"
                 ocr_text = pytesseract.image_to_string(img, config=custom_config)
                 page_texts.append(ocr_text.strip())
                 
@@ -160,13 +173,13 @@ def _extract_with_ocr(doc, pdf_bytes: bytes) -> Dict[str, Any]:
         return {"success": False, "page_texts": []}
 
 
-def extract_pdf_text_simple(pdf_data: str) -> str:
+def extract_pdf_text_simple(pdf_data: Union[str, bytes]) -> str:
     """Simple interface that returns just the extracted text."""
     result = extract_pdf_text(pdf_data)
     return result["text"]
 
 
-def is_pdf_scanned(pdf_data: str) -> bool:
+def is_pdf_scanned(pdf_data: Union[str, bytes]) -> bool:
     """Detect if PDF is primarily scanned/image-based (>50% image pages)."""
     try:
         result = extract_pdf_text(pdf_data, use_ocr=False)
@@ -182,15 +195,10 @@ def is_pdf_scanned(pdf_data: str) -> bool:
         return False
 
 
-def extract_pdf_metadata(pdf_data: str) -> Dict[str, Any]:
+def extract_pdf_metadata(pdf_data: Union[str, bytes], max_size_mb: int = 100) -> Dict[str, Any]:
     """Extract PDF metadata only."""
     try:
-        if pdf_data.startswith("data:application/pdf;base64,"):
-            pdf_bytes = base64.b64decode(pdf_data.split(",")[1])
-        else:
-            response = get_media(pdf_data, timeout=30)
-            response.raise_for_status()
-            pdf_bytes = response.content
+        pdf_bytes = _load_pdf_bytes(pdf_data, max_size_mb=max_size_mb)
         
         doc = pymupdf.open("pdf", pdf_bytes)
         
@@ -215,7 +223,7 @@ def extract_pdf_metadata(pdf_data: str) -> Dict[str, Any]:
 
 
 def extract_pdf_chunks(
-    pdf_data: str, 
+    pdf_data: Union[str, bytes], 
     chunk_size: int = 4000,
     chunk_overlap: int = 200,
     chunk_strategy: str = "smart",

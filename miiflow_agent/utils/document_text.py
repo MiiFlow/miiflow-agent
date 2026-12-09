@@ -81,7 +81,11 @@ def document_to_text(
     providers drifted apart.
     """
     label = f" [{filename}]" if filename else ""
-    if document_type == "pdf":
+    normalized_type = (document_type or "").strip().lower()
+    is_pdf = normalized_type in ("pdf", "application/pdf") or (
+        document_url or ""
+    ).startswith("data:application/pdf")
+    if is_pdf:
         try:
             from .pdf_extractor import extract_pdf_text_simple
 

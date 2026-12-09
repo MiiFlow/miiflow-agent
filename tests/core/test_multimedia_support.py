@@ -297,8 +297,9 @@ class TestMultimediaIntegration:
 
         def image_to_string(image, config=""):
             assert isinstance(image, Image.Image)
+            assert "tessedit_char_whitelist" not in config
             rendered_sizes.append(image.size)
-            return "stub ocr text"
+            return "逾期支付工程款违约金 stub ocr text"
 
         fake_tesseract = Mock(image_to_string=image_to_string)
         with patch.dict("sys.modules", {"pytesseract": fake_tesseract}):
@@ -307,12 +308,21 @@ class TestMultimediaIntegration:
         metadata = result["metadata"]
         assert metadata["ocr_used"] is True
         assert metadata["extraction_method"] == "pymupdf + tesseract_ocr"
-        # OCR fills only the page that had no text layer.
-        assert metadata["page_texts"] == [TYPED_TEXT, "stub ocr text"]
-        assert "--- Page 2 (OCR) ---\nstub ocr text" in result["text"]
+        # OCR fills only the page that had no text layer, preserving CJK text.
+        assert metadata["page_texts"] == [TYPED_TEXT, "逾期支付工程款违约金 stub ocr text"]
+        assert "--- Page 2 (OCR) ---\n逾期支付工程款违约金 stub ocr text" in result["text"]
         # Pages are rendered at Matrix(2, 2).
         doubled = (A4_POINTS[0] * 2, A4_POINTS[1] * 2)
         assert rendered_sizes == [doubled, doubled]
+
+    def test_raw_pdf_bytes_extracted_without_base64_round_trip(self):
+        data_uri = build_pdf_data_uri()
+        raw_bytes = base64.b64decode(data_uri.split(",", 1)[1])
+
+        result = extract_pdf_text(raw_bytes, use_ocr=False)
+        assert TYPED_TEXT in result["text"]
+        assert result["metadata"]["pages"] == 2
+        assert extract_pdf_metadata(raw_bytes)["pages"] == 2
 
     def test_ocr_functionality(self):
         """End to end with the real tesseract binary, when it is installed."""

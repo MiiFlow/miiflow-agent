@@ -768,3 +768,180 @@ class TestGeminiEffort:
 
         body = mock_http.stream.call_args.kwargs["json"]
         assert body["generationConfig"]["thinkingConfig"] == {"thinkingLevel": "low"}
+
+
+class TestGeminiNativePdfBlocks:
+    """Gemini receives PDFs <= 20 MiB as native inlineData (application/pdf)
+    so scanned/image-only pages are visually readable, matching Claude/OpenAI."""
+
+    @pytest.mark.asyncio
+    async def test_inline_pdf_document_block_sends_native_inline_data(self):
+        import base64
+        from miiflow_agent.core.message import DocumentBlock, Message, MessageRole, TextBlock
+        from miiflow_agent.providers.gemini_client import _convert_to_rest_format
+
+        pdf_bytes = b"%PDF-1.4\n1 0 obj <<>> endobj\ntrailer <<>>\n%%EOF"
+        b64 = base64.b64encode(pdf_bytes).decode("ascii")
+        doc = DocumentBlock(
+            document_url=f"data:application/pdf;base64,{b64}",
+            document_type="pdf",
+            filename="施工合同.pdf",
+            metadata={"file_size": len(pdf_bytes)},
+        )
+        msg = Message(
+            role=MessageRole.USER,
+            content=[TextBlock(text="Check payment clauses"), doc],
+        )
+
+        client = _gemini(model="models/gemini-4-neon")
+        with patch("miiflow_agent.providers.gemini_client.document_to_text") as mock_text:
+            converted = await client._convert_messages_to_gemini_format([msg])
+
+        mock_text.assert_not_called()
+        rest = _convert_to_rest_format(converted)
+        parts = rest[0]["parts"]
+        inline_parts = [p for p in parts if "inlineData" in p]
+        text_parts = [p["text"] for p in parts if "text" in p]
+        assert inline_parts == [
+            {"inlineData": {"mimeType": "application/pdf", "data": b64}}
+        ]
+        assert "Check payment clauses" in text_parts
+        assert "[Attached PDF: 施工合同.pdf]" in text_parts
+
+    @pytest.mark.asyncio
+    async def test_oversize_pdf_falls_back_to_text_extraction(self):
+        import base64
+        from miiflow_agent.core.message import DocumentBlock, Message, MessageRole
+
+        pdf_bytes = b"%PDF-1.4\noversize"
+        b64 = base64.b64encode(pdf_bytes).decode("ascii")
+        doc = DocumentBlock(
+            document_url=f"data:application/pdf;base64,{b64}",
+            document_type="pdf",
+            filename="huge.pdf",
+            metadata={"file_size": 25 * 1024 * 1024},
+        )
+        client = _gemini(model="models/gemini-4-neon")
+        with patch(
+            "miiflow_agent.providers.gemini_client.document_to_text",
+            return_value="[PDF Document [huge.pdf]]\n\nExtracted text",
+        ) as mock_text:
+            converted = await client._convert_messages_to_gemini_format(
+                [Message(role=MessageRole.USER, content=[doc])]
+            )
+
+        mock_text.assert_called_once()
+        assert converted[0]["parts"] == [{"text": "[PDF Document [huge.pdf]]\n\nExtracted text"}]
+
+    @pytest.mark.asyncio
+    async def test_hosted_pdf_url_within_cap_sends_inline_data(self):
+        import base64
+        from miiflow_agent.core.message import DocumentBlock, Message, MessageRole
+
+        pdf_bytes = b"%PDF-1.7\nhosted-scanned-pdf"
+        b64 = base64.b64encode(pdf_bytes).decode("ascii")
+
+        async def aiter_bytes(chunk_size=16384):
+            yield pdf_bytes
+
+        stream_resp = MagicMock()
+        stream_resp.headers = {"content-length": str(len(pdf_bytes))}
+        stream_resp.raise_for_status = MagicMock()
+        stream_resp.aiter_bytes = aiter_bytes
+        stream_resp.__aenter__ = AsyncMock(return_value=stream_resp)
+        stream_resp.__aexit__ = AsyncMock(return_value=False)
+
+        mock_http = AsyncMock()
+        mock_http.stream = MagicMock(return_value=stream_resp)
+        mock_http.__aenter__ = AsyncMock(return_value=mock_http)
+        mock_http.__aexit__ = AsyncMock(return_value=False)
+
+        doc = DocumentBlock(
+            document_url="https://files.example.com/scan.pdf",
+            document_type="pdf",
+            filename="scan.pdf",
+        )
+        client = _gemini(model="models/gemini-4-neon")
+        with (
+            patch(
+                "miiflow_agent.providers.gemini_client.validate_external_url",
+                return_value=(True, ""),
+            ),
+            patch(
+                "miiflow_agent.providers.gemini_client.public_async_http_client",
+                return_value=mock_http,
+            ),
+        ):
+            converted = await client._convert_messages_to_gemini_format(
+                [Message(role=MessageRole.USER, content=[doc])]
+            )
+
+        assert converted[0]["parts"] == [
+            {"inline_data": {"mime_type": "application/pdf", "data": b64}},
+            {"text": "[Attached PDF: scan.pdf]"},
+        ]
+
+    @pytest.mark.asyncio
+    async def test_tool_result_with_pdf_document_block_includes_inline_data(self):
+        import base64
+        from miiflow_agent.core.message import DocumentBlock, Message, MessageRole, TextBlock
+
+        pdf_bytes = b"%PDF-1.4\ntool-pdf"
+        b64 = base64.b64encode(pdf_bytes).decode("ascii")
+        tool_msg = Message(
+            role=MessageRole.TOOL,
+            name="fetch_doc",
+            tool_call_id="call_1",
+            content=[
+                TextBlock(text="Loaded contract"),
+                DocumentBlock(
+                    document_url=f"data:application/pdf;base64,{b64}",
+                    document_type="pdf",
+                    filename="contract.pdf",
+                ),
+            ],
+        )
+        client = _gemini(model="models/gemini-4-neon")
+        converted = await client._convert_messages_to_gemini_format([tool_msg])
+        parts = converted[0]["parts"]
+        assert parts[0]["function_response"]["name"] == "fetch_doc"
+        assert "Loaded contract" in parts[0]["function_response"]["response"]["result"]
+        assert "[Attached PDF: contract.pdf]" in parts[0]["function_response"]["response"]["result"]
+        assert parts[1] == {"inline_data": {"mime_type": "application/pdf", "data": b64}}
+
+    @pytest.mark.asyncio
+    async def test_application_pdf_document_type_and_unsafe_redirect_handling(self):
+        from miiflow_agent.core.message import DocumentBlock, Message, MessageRole
+
+        async def aiter_bytes(chunk_size=16384):
+            yield b"%PDF-1.7\nshould-not-deliver"
+
+        stream_resp = MagicMock()
+        stream_resp.url = "http://127.0.0.1/internal.pdf"
+        stream_resp.headers = {}
+        stream_resp.raise_for_status = MagicMock()
+        stream_resp.aiter_bytes = aiter_bytes
+        stream_resp.__aenter__ = AsyncMock(return_value=stream_resp)
+        stream_resp.__aexit__ = AsyncMock(return_value=False)
+
+        mock_http = AsyncMock()
+        mock_http.stream = MagicMock(return_value=stream_resp)
+        mock_http.__aenter__ = AsyncMock(return_value=mock_http)
+        mock_http.__aexit__ = AsyncMock(return_value=False)
+
+        doc = DocumentBlock(
+            document_url="https://files.example.com/redirect.pdf",
+            document_type="application/pdf",
+            filename="redirect.pdf",
+        )
+        client = _gemini(model="models/gemini-4-neon")
+        with patch(
+            "miiflow_agent.providers.gemini_client.public_async_http_client",
+            return_value=mock_http,
+        ):
+            converted = await client._convert_messages_to_gemini_format(
+                [Message(role=MessageRole.USER, content=[doc])]
+            )
+
+        assert len(converted[0]["parts"]) == 1
+        assert "Redirect URL security check failed" in converted[0]["parts"][0]["text"]

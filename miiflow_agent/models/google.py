@@ -721,6 +721,47 @@ _NO_SAMPLING_PARAMS = {
 # weeks out, so it is the next thing an audit of this file has to act on. It is
 # dated and published with both rates stated, so it is a Carbon-shaped change,
 # not a gpt-5.6-sol-shaped one.
+#
+# DECEMBER 11, 2026 AUDIT. NO PRICE MOVED, NOTHING WAS ADDED AND NOTHING WAS
+# REMOVED. Gemini 4 Carbon is still the only Gemini 4 frontier id and still the
+# capability ceiling here, Gemini 4 Neon is still the newest TEXT model this
+# catalog carries, Hydrogen is still the only Gemini 4 model with a free tier,
+# and the deprecated-with-routing pair (gemini-4-argon to Carbon, gemini-2.5
+# Pro/Flash to 3.8 Flash and 3.5 Flash-Lite) are unchanged. The negative is
+# recorded rather than left implicit because the SAME audit added a new OpenAI
+# flagship to openai.py: one provider shipping does not mean all three did, and
+# an audit that assumes symmetry invents entries.
+#
+# FOUR GOOGLE RELEASES LANDED IN THE WEEK TO DECEMBER 11 AND ALL FOUR ARE
+# DELIBERATELY ABSENT, each for a reason this file already applies:
+#   * GEMINI TRANSCRIBE 1 and GEMINI TRANSCRIBE LIVE 1 (about December 10,
+#     2026), speech-to-text, one batch and one real-time streaming across 88
+#     languages. Absent for the reason the Gemini 4 Live pair and the 3.8 Live
+#     pair already are: audio-in models priced on per-modality rates, where
+#     `ModelConfig` carries one input/output pair, so any entry would misprice
+#     at least one modality. These are the narrower case of it — speech in,
+#     text out — but the mismatch is the same.
+#   * GEMINI NANO BANANA 3 (December 8, 2026 changelog), image generation and
+#     editing. Absent because this catalog is text-completion models reached
+#     through `chat()`; an image model has no input/output token pair to cost
+#     and no thinking_level.
+#   * THE GEMINI DECISIONS API. A separate endpoint, not a model id for this
+#     client — the same reason OpenAI's Decisions API is excluded in openai.py.
+# Neon's description keeps the word "TEXT" in "newest TEXT model" for exactly
+# this accumulating reason: four of the last six Gemini releases have been
+# non-text, and an audit that reads "newest model" literally will keep trying
+# to add one of them.
+#
+# SOURCING, DECEMBER 11, 2026: unchanged, sixth audit running. ai.google.dev
+# and aistudio.google.com still fail to resolve, so every Gemini figure here
+# remains search-result corroboration of Google's own pages rather than a
+# first-party read, while anthropic.py was read first-party again on this date.
+# The asymmetry is now three-way and worth stating once: anthropic.py is
+# first-party-verified, this file is corroborated against a provider page that
+# cannot be opened, and the GPT-6.3 Astra entry added to openai.py on this date
+# is corroborated with no aggregator fallback either (openrouter.ai began
+# failing to resolve at this audit too). Do not present a cross-provider price
+# comparison drawn from all three as equally evidenced.
 
 GOOGLE_MODELS: Dict[str, ModelConfig] = {
     "gemini-4-carbon": ModelConfig(

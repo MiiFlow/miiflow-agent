@@ -327,6 +327,47 @@ from .base import ModelConfig, ParameterConfig, ParameterType
 # shell. So this file is first-party-verified for the eighth audit running and
 # the other two are not — do not present a cross-provider price comparison
 # drawn from all three as equally evidenced.
+#
+# THE DECEMBER 11, 2026 AUDIT CHANGED NOTHING IN THIS FILE, and the negative is
+# recorded rather than left implicit because the same audit added a new OpenAI
+# flagship: a week in which one provider ships is not a week in which all three
+# do, and an audit that assumes symmetry invents entries. All three first-party
+# pages were read again on platform.claude.com — the models overview, the
+# pricing page and the deprecations page — and:
+#   * NO PRICE MOVED. All thirteen entries were re-checked against all five
+#     columns of the pricing table (base input, 5m cache write, 1h cache write,
+#     cache hit, output) and all thirteen still match, including the 0.025x
+#     cache-read ratio on the Fable 5.x pair, the 0.05x on Opus 5.5 and
+#     Sonnet 5.5, the 0.1x everywhere else, Haiku 5.5's two prompt-length tiers
+#     ($0.10/$0.50 under 100K, $0.50/$2.50 over) and Sonnet 5's footnote still
+#     calling $2/$10 the standard price.
+#   * NO MODEL WAS ADDED OR REMOVED. Claude Fable 5.2 (November 9, 2026) is
+#     still Anthropic's newest model and Claude Opus 5.5 still the recommended
+#     starting point for most workloads. No context window, output cap or
+#     capability flag changed.
+#   * NO NEW DEPRECATION NOTICE. The deprecation history's most recent entry is
+#     still 2026-11-23 (Opus 4.5, retiring January 22, 2027, not catalogued
+#     here), so nothing dated December 2026 exists on that page at all. Every
+#     model this catalog carries is listed Active.
+#   * HAIKU 4.5 IS STILL ACTIVE, re-read directly on this date: no deprecation
+#     date, no retirement date, FIFTY-SEVEN days past its own October 15, 2026
+#     floor. Its entry stays; the signal to drop it remains the arrival of a
+#     real dated notice, not a further four days of the floor being stale.
+# The nearest Anthropic date of any kind is still January 22, 2027, and it is
+# Opus 4.5's retirement, which this catalog does not carry — so this file has no
+# scheduled work ahead of it, unlike google.py (3.8 Flash doubles January 1,
+# 2027) and openai.py (gpt-4.1 pair removed January 14, 2027).
+#
+# SOURCING, DECEMBER 11, 2026: unchanged again, and the asymmetry got worse on
+# the other side rather than better here. platform.claude.com remains readable
+# and is the ninth consecutive audit at which this file is first-party-verified.
+# On the same run every openai.com host (platform, developers, help, and plain
+# openai.com) and every Google host (ai.google.dev, aistudio.google.com) failed
+# to resolve as before, and openrouter.ai — used as an aggregator fallback at
+# earlier audits — now fails too. So the new OpenAI entry added this week rests
+# entirely on search-result corroboration while every number in this file was
+# read off the vendor's own page. Keep that distinction when quoting across
+# providers.
 
 ANTHROPIC_MODELS: Dict[str, ModelConfig] = {
     # Ordered newest-first on purpose: `_resolve_model_name`'s third tier is a

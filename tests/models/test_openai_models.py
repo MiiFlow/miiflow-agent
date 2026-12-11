@@ -546,6 +546,113 @@ class TestGpt62:
         assert "gpt-6.2-luna" not in OPENAI_MODELS
 
 
+class TestGpt63Astra:
+    """GPT-6.3 Astra, generally available December 11, 2026 — Astra alone.
+
+    The trap here is the OPPOSITE of the one GPT-6.2 set. 6.2 Astra undercut
+    the Astra it superseded on every column, which made "a new flagship is
+    cheaper" look like the rule; 6.3 Astra matched 6.2's rates exactly. So
+    neither direction is a rule, and the equality below is asserted on purpose
+    rather than inherited from the 6.2 class — a reviewer who "fixes" one of
+    these numbers to make the newer model differ is wrong.
+
+    The other thing pinned here is a NEGATIVE: persistent reasoning mode is
+    real and documented, and it is deliberately NOT an effort option, because
+    OpenAI's instruction is to omit the parameter and this catalog's effort
+    list is the set of values the client sends one of.
+    """
+
+    @pytest.mark.parametrize("suffix", ["", "-fast", "-2026-12-11"])
+    def test_every_spelling_answers_the_same(self, suffix):
+        spelling = f"gpt-6.3-astra{suffix}"
+        assert is_gpt6_model(spelling)
+        assert not supports_temperature(spelling)
+        assert get_token_param_name(spelling) == "max_completion_tokens"
+        assert tools_require_responses_api(spelling)
+        assert get_long_context_pricing_multipliers(spelling, 300_000) == (2.0, 1.5)
+        assert get_long_context_pricing_multipliers(spelling, 272_000) == (1.0, 1.0)
+        assert unsupported_request_params(spelling) == {
+            "logprobs",
+            "prompt_cache_retention",
+            "temperature",
+            "top_logprobs",
+            "top_p",
+        }
+
+    def test_price_is_identical_to_the_astra_it_supersedes(self):
+        # Pinned because the gain is capability, not rate. GPT-6.2 Astra was
+        # cheaper than GPT-6 Astra on all four columns; this release moved
+        # none of them, so an audit cannot carry "newer is cheaper" forward as
+        # a pattern. See `test_astra_undercuts_the_astra_it_supersedes_on_
+        # every_column` above for the release this one is NOT like.
+        new, old = OPENAI_MODELS["gpt-6.3-astra"], OPENAI_MODELS["gpt-6.2-astra"]
+        assert (new.input_cost_hint, new.output_cost_hint) == (8.0, 40.0)
+        for field in (
+            "input_cost_hint",
+            "output_cost_hint",
+            "cache_read_cost_hint",
+            "cache_write_cost_hint",
+        ):
+            assert getattr(new, field) == getattr(old, field), field
+
+    def test_cached_input_is_five_percent_of_input(self):
+        # The 5% cache-read ratio GPT-6.1 Sol introduced carries into 6.3; the
+        # GPT-6 tier reads at 10%, so costing this model off that ratio
+        # overstates its cached tokens 2x.
+        config = OPENAI_MODELS["gpt-6.3-astra"]
+        assert config.cache_read_cost_hint == pytest.approx(
+            config.input_cost_hint * 0.05
+        )
+        assert config.cache_write_cost_hint == pytest.approx(
+            config.input_cost_hint * 1.25
+        )
+
+    def test_effort_scale_is_astras_and_excludes_persistent(self):
+        # Low through max, exactly as on both 6.2 models: `none` and `minimal`
+        # are a 400, so Chat Completions cannot call function tools here.
+        assert reasoning_effort_levels("gpt-6.3-astra") == (
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max",
+        )
+        # The negative that matters: persistent reasoning is used by OMITTING
+        # the effort parameter, not by sending a value, so it must never
+        # appear as an option. The client sends one of these strings; an
+        # undocumented `persistent` would be a 400 behind a dropdown.
+        assert "persistent" not in reasoning_effort_levels("gpt-6.3-astra")
+        assert "none" in reasoning_effort_levels("gpt-6-sol")
+
+    def test_pro_mode_is_not_offered(self):
+        # `reasoning.mode` is documented on GPT-5.6, GPT-6 Astra and GPT-6
+        # Sol/Luna, and on none of 6.1, 6.2 or 6.3. The newest model in the
+        # catalog therefore offers no pro mode while GPT-6 Astra, three
+        # releases behind it, does — correct, not an oversight.
+        assert "reasoning_mode" not in _parameter_names("gpt-6.3-astra")
+        assert "reasoning_mode" in _parameter_names("gpt-6-astra")
+
+    def test_it_is_astra_only(self):
+        # The 6.3 release covered Astra alone — OpenAI's release FAQ says
+        # there is no GPT-6.3 Sol — so all three sibling ids would 404, and
+        # the 6.2 Sol / 6.1 Terra / GPT-6 Luna entries stay current.
+        for absent in ("gpt-6.3-sol", "gpt-6.3-terra", "gpt-6.3-luna"):
+            assert absent not in OPENAI_MODELS
+        for current in ("gpt-6.2-sol", "gpt-6.1-terra", "gpt-6-luna"):
+            assert current in OPENAI_MODELS
+
+    def test_window_and_output_cap_match_the_family(self):
+        config = OPENAI_MODELS["gpt-6.3-astra"]
+        assert config.maximum_context_tokens == 1_050_000
+        assert config.maximum_output_tokens == 128_000
+        # The `max_completion_tokens` map's `default` is 100000, below every
+        # model here, so a missing key silently caps this model 28K short of
+        # its real ceiling. `test_output_cap_map_covers_every_catalogued_model`
+        # is the general guard; this asserts the value for the newest entry.
+        cap = _parameter("gpt-6.3-astra", "max_completion_tokens")
+        assert cap.max_value["gpt-6.3-astra"] == 128_000
+
+
 def test_output_cap_maps_cover_every_catalogued_model():
     """Both OpenAI maps, reasoning and non-reasoning, against the catalog.
 

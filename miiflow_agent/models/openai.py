@@ -208,10 +208,12 @@ _GPT6_SOL_LUNA_MODELS = {
 #
 # There is still no GPT-6.1 Astra — OpenAI cancelled it over internal safety
 # findings (deceptive behaviour), confirmed at DevDay on September 29 — and no
-# GPT-6.1 Luna. The capability ceiling moved anyway: GPT-6.2 Astra took it on
-# November 17, 2026 (below), so `gpt-6-astra` is no longer the ceiling and
-# `gpt-6.1-astra` / `gpt-6.1-luna` would still 404. `gpt-6-luna` stays the
-# cheap tier — the 6.2 release covered Astra and Sol only.
+# GPT-6.1 Luna. The capability ceiling moved anyway, twice: GPT-6.2 Astra took
+# it on November 17, 2026 and GPT-6.3 Astra on December 11, 2026 (both below),
+# so `gpt-6-astra` is no longer the ceiling and `gpt-6.1-astra` /
+# `gpt-6.1-luna` would still 404. `gpt-6-luna` stays the cheap tier and
+# `gpt-6.1-terra` the mid tier — the 6.2 release covered Astra and Sol only
+# and the 6.3 release covered Astra alone.
 _GPT61_SOL_MODELS = {
     "gpt-6.1-sol",
 }
@@ -234,8 +236,33 @@ _GPT62_MODELS = {
     "gpt-6.2-astra",
     "gpt-6.2-sol",
 }
+# GPT-6.3, generally available December 11, 2026: ASTRA ONLY. There is no
+# GPT-6.3 Sol, Terra or Luna — OpenAI's own FAQ for the release says so
+# explicitly for Sol, and no write-up names a Terra or Luna id — so
+# `gpt-6.3-sol`, `gpt-6.3-terra` and `gpt-6.3-luna` all 404 and `gpt-6.2-sol`
+# remains the Sol tier to steer to.
+#
+# It keeps the 6.2 effort scale (low through max, `none`/`minimal` a 400), so
+# tool calling is Responses-only here as well, and it keeps the rest of the
+# GPT-6 parameter contract. It is a separate set from `_GPT62_MODELS` rather
+# than an addition to it because the two tiers are no longer interchangeable in
+# one respect that is about to matter: 6.3 introduces PERSISTENT REASONING, for
+# which OpenAI's model page says to OMIT reasoning effort entirely rather than
+# pass a level. This catalog cannot express "omit the parameter" as an effort
+# option — `reasoning_effort_levels` returns a list of values the client sends
+# one of — so persistent mode is documented in the entry and deliberately not
+# surfaced as a level. Keep the set distinct so the audit that does surface it
+# (if OpenAI makes `persistent` a real effort value) does not have to split
+# 6.2 and 6.3 apart first.
+_GPT63_MODELS = {
+    "gpt-6.3-astra",
+}
 _GPT6_MODELS = (
-    _GPT6_ASTRA_MODELS | _GPT6_SOL_LUNA_MODELS | _GPT61_MODELS | _GPT62_MODELS
+    _GPT6_ASTRA_MODELS
+    | _GPT6_SOL_LUNA_MODELS
+    | _GPT61_MODELS
+    | _GPT62_MODELS
+    | _GPT63_MODELS
 )
 # The family alias. Kept beside the catalog entry rather than only inside
 # `is_gpt6_model`, because every per-model answer (the surcharge, the rejected
@@ -626,6 +653,70 @@ _GPT_PRO_MODELS = {"gpt-5.5-pro", "gpt-5.4-pro"}
 # claim API integrations are cut off that night and names `gpt-6.1-sol` as the
 # migration target; it contradicts the official notice and uses pre-6.2 naming,
 # so it was not acted on.
+#
+# THE DECEMBER 11, 2026 AUDIT ADDED GPT-6.3 ASTRA, generally available THE SAME
+# DAY the audit ran — the shortest gap between a release and its appearance here
+# so far, and the case this file's cadence exists for. It is the new capability
+# ceiling and is catalogued first. Four things about it that the file's existing
+# habits would get wrong:
+#   * THE PRICE DID NOT MOVE. $8/$40 with $0.40 cached input are EXACTLY GPT-6.2
+#     Astra's numbers on every column. The 6.2 release had made "a new flagship
+#     undercuts the one it supersedes" look like the pattern; this one matched
+#     instead, so there is no direction to assume and
+#     `test_astra_undercuts_the_astra_it_supersedes_on_every_column` must NOT be
+#     generalised to the 6.3 pair — the 6.3 test asserts equality on purpose.
+#   * ASTRA ONLY. No GPT-6.3 Sol (OpenAI's release FAQ says so outright), Terra
+#     or Luna. That is three consecutive releases that skipped Luna and two that
+#     skipped Terra, so `gpt-6.2-sol`, `gpt-6.1-terra` and `gpt-6-luna` remain
+#     the current Sol, Terra and cheap tiers and their entries now say so.
+#   * TWO CAPABILITIES `ModelConfig` CANNOT HOLD, both recorded in the entry's
+#     description instead: native AUDIO AND VIDEO input (Responses and Agents
+#     APIs; audio input bills at the same $8 per 1M as text, output stays text),
+#     and PERSISTENT REASONING, for which OpenAI's model page says to OMIT
+#     reasoning effort rather than pass a level. The schema has no audio
+#     modality flag and `_REASONING_EFFORT_OPTIONS` is a list of values the
+#     client sends one of, so neither can be expressed as a field; a `persistent`
+#     effort option would put an undocumented value behind a dropdown. See the
+#     comments on `_GPT63_MODELS` and its effort entry.
+#   * NO DEPRECATION came with it. GPT-6.2 Astra, both 6.1 models and the whole
+#     GPT-6 tier keep no shutdown date, so 6.2 Astra was marked legacy, not
+#     removed.
+#
+# THE EGRESS BLOCK IS WORSE THAN AT ANY PREVIOUS AUDIT and it matters most on the
+# one entry added fresh: platform, developers, help and plain openai.com all
+# fail to resolve, and so does openrouter.ai, so this audit could read NO
+# first-party or aggregator page for GPT-6.3 Astra and worked entirely from
+# search results, several of which quote OpenAI's own model page back verbatim.
+# The id, the December 11 date, the $8/$0.40/$40 base rates, the 922K input
+# ceiling, the 128K output cap, the effort scale and the persistent-mode
+# instruction are each corroborated across many independent same-day sources
+# that agree exactly. THREE FIGURES ARE NOT at that standard and are flagged in
+# the entry: the $10 cache write (the family's 1.25x rule, two aggregators), the
+# $4/$20 batch rate (the 50% rule, no first-party read), and the 272K
+# long-context threshold — most write-ups did not confirm that tier for this id,
+# one gave $16/$0.80/$60 outright, and one called it speculation. It is carried
+# because those are the family-wide 2x/1.5x multipliers on this model's base
+# rates rather than new numbers, and because leaving the id out of
+# `_LONG_CONTEXT_SURCHARGE_MODELS` would under-bill a long request by half on
+# input. Re-check all three at the first audit that can reach openai.com.
+#
+# NO OTHER OPENAI RATE MOVED in the week to December 11, 2026 and nothing was
+# removed. ONE NEW SHUTDOWN LANDED AND IT TOUCHES NOTHING HERE, recorded so a
+# later audit does not go looking: gpt-5, gpt-5-mini, gpt-5-nano, gpt-5-pro, o3
+# and o3-pro left the API on DECEMBER 11, 2026 — the audit's own date — under a
+# notice dated June 11, 2026, with gpt-6.2-sol as the replacement. None of the
+# six is or ever was catalogued here, so there was nothing to delete. The two
+# dates this file does carry are unchanged and both still ahead: gpt-4.1 and
+# gpt-4.1-mini on January 14, 2027, and gpt-5.4-nano on April 1, 2027. The
+# Ultrafast half of the November 23 watch item is STILL OPEN and now covers
+# three models: no Ultrafast tier for either GPT-6.2 model or for GPT-6.3 Astra.
+#
+# ONE WATCH ITEM FOR THE NEXT AUDIT: whether OpenAI publishes `persistent` as a
+# real `reasoning.effort` value, or documents the mode as a separate parameter.
+# If it becomes a value, add it to the `_GPT63_MODELS` effort list and say so
+# there; if it stays "omit the parameter", leave the list alone — the client
+# cannot send an absence through an options list, and the entry's description is
+# the right place for it.
 
 _GPT41_MODELS = {"gpt-4.1", "gpt-4.1-mini"}
 
@@ -664,7 +755,8 @@ _REASONING_MODEL_PREFIXES = ("o1", "o3", "o4", "gpt-5", "gpt-6")
 # above. These are PASSTHROUGH kwargs — the client copies them onto the request
 # whenever a caller supplies one — so a model that 400s on them needs the drop
 # to happen here rather than at each call site. The GPT-6 family — Astra, Sol,
-# Luna and GPT-6.1 Sol alike — removed the sampling/logprob controls and
+# Luna, the 6.1 pair and the 6.2/6.3 Astras alike — removed the
+# sampling/logprob controls and
 # replaced `prompt_cache_retention` with `prompt_cache_options.ttl`.
 #
 # Sol and Luna document the sampling drops as conditional ("remove temperature,
@@ -689,26 +781,51 @@ OPENAI_MODELS: Dict[str, ModelConfig] = {
     # which matches the id exactly or as a dated snapshot (`-20…`) and never as a
     # substring, so "gpt-6-sol" cannot capture "gpt-6.1-sol".
     #
-    # GPT-6.2 — generally available November 17, 2026, Astra and Sol together.
-    # Astra is OpenAI's newest and most capable model and takes the capability
-    # ceiling from GPT-6 Astra; Sol takes the recommended-default slot from
-    # GPT-6.1 Sol at the same price.
+    # THE CURRENT FLAGSHIP TIER, in release order: GPT-6.3 Astra (generally
+    # available December 11, 2026) holds the capability ceiling, and the GPT-6.2
+    # pair below it (November 17, 2026) are Astra's immediate predecessor and
+    # `gpt-6.2-sol`, which is STILL the current Sol tier and the recommended
+    # default — the 6.3 release covered Astra alone, so Sol was not superseded.
+    # GPT-6.3 Astra took the ceiling from GPT-6.2 Astra at the IDENTICAL price;
+    # GPT-6.2 Astra had taken it from GPT-6 Astra at a LOWER one. The two
+    # releases therefore point opposite ways on price and neither direction is a
+    # rule to carry into the next one.
     #
-    # EVIDENCE STANDARD, stated once for both because it is weaker than this
-    # file's Anthropic counterpart and must not be read as equal: every figure
-    # in these two entries is multi-source search corroboration of OpenAI's
+    # EVIDENCE STANDARD, stated once for all three entries because it is weaker
+    # than this file's Anthropic counterpart and must not be read as equal:
+    # every figure in them is multi-source search corroboration of OpenAI's
     # pricing and model pages, NOT a first-party read. Every openai.com host
     # (including platform.openai.com and developers.openai.com) is still
-    # refused from this environment — re-confirmed November 23, 2026, where the
-    # agent proxy returned `403 (no rule or network setting allows this host)`
-    # on a direct CONNECT — so the egress note above applies in full. The base
-    # rates, cached-input rates, context window and max output below were
-    # consistent across five or more independent write-ups; the two figures
-    # that were NOT are called out where they appear.
+    # refused from this environment — re-confirmed December 11, 2026, and
+    # openrouter.ai, the aggregator fallback earlier audits used, now fails to
+    # resolve too — so the egress note above applies in full. The base rates,
+    # cached-input rates, context window and max output below were consistent
+    # across five or more independent write-ups; the figures that were NOT are
+    # called out where they appear, two on GPT-6.2 Astra and three on GPT-6.3
+    # Astra.
+    "gpt-6.3-astra": ModelConfig(
+        model_identifier="gpt-6.3-astra",
+        name="gpt-6.3-astra",
+        description="OpenAI's newest and most capable model (generally available December 11, 2026, in the API alongside ChatGPT and Codex) and the new capability ceiling of this catalog, for the hardest coding, reasoning and long-horizon agentic work. THE PRICE DID NOT MOVE, which is the first thing to get right about it: $8/$40 per 1M input/output tokens with cached input at $0.40 are EXACTLY GPT-6.2 Astra's numbers on every column, so a costing model built on that entry carries over unchanged and the gain is capability only. That makes it the opposite trap to the 6.2 release, where the newer flagship was cheaper than the model it superseded — an audit that assumes either direction as a rule writes the wrong hints. Cached input is 5% of input, the rate GPT-6.1 Sol introduced and both later tiers kept. Past 272K input tokens the whole request bills at 2x input and cache / 1.5x output ($16/$60), the same family-wide surcharge as every other GPT-6 model. 1.05M context window (922K of it input), 128K max output. TWO GENUINELY NEW CAPABILITIES, neither of which this ModelConfig can express, so they are recorded here instead. First, NATIVE AUDIO AND VIDEO INPUT through the Responses and Agents APIs — audio input bills at the same $8 per 1M as text and image, and output stays text-only, so there is no separate audio-output rate to carry; `support_images`/`support_files` are the only modality flags this schema has and neither of them says \"audio\", so a caller sizing an audio request must read this description rather than the flags. Second, PERSISTENT REASONING (\"persistent mode\", up to 24 hours, Codex and the Responses API): OpenAI's model page says to OMIT reasoning effort when using it rather than pass a level, which is why it is NOT offered as an effort option below — `reasoning_effort_levels` returns values the client sends one of, and it cannot express \"send nothing\". A caller that wants persistent mode must drop the parameter at the call site. Otherwise the EFFORT SCALE is GPT-6.2 Astra's, confirmed on OpenAI's own model page: low, medium, high, xhigh, max, with `none`/`minimal` a 400 — so there is no effort level at which Chat Completions will call function tools, and tool calling here is Responses-only. Same parameter contract as the rest of GPT-6: temperature, top_p, top_logprobs and logprobs are removed, and prompt_cache_retention is replaced by prompt_cache_options.ttl. `reasoning.mode: \"pro\"` is NOT documented for this tier and is therefore not offered here. `service_tier` fast runs at $16/$80 and batch at $4/$20, both the usual multiples. THERE IS NO GPT-6.3 SOL, TERRA OR LUNA — OpenAI's release FAQ says so for Sol outright, and no source names the other two — so `gpt-6.2-sol` stays the Sol tier and `gpt-6-luna` the cheap tier. OpenAI has announced NO deprecation for GPT-6.2 Astra or any other GPT-6 id alongside this release, so the older tiers are superseded rather than expiring; do not read this entry as putting any of them on a clock. EVIDENCE QUALITY, STATED BECAUSE IT IS WEAKER HERE THAN ANYWHERE ELSE IN THIS FILE: every openai.com host — platform, developers, help — plus openrouter.ai is refused by this environment's egress policy, so no audit run from here can read OpenAI's pricing page or model page directly. The id, the December 11 date, the $8/$0.40/$40 rates, the 922K input ceiling and the 128K output cap are corroborated across many independent same-day write-ups and aggregators that agree exactly; the effort scale and the persistent-mode instruction are quoted from OpenAI's own model page via search excerpts rather than read. THREE FIGURES ARE WEAKER STILL and are flagged so a later audit does not read them as settled: the $10 cache-write rate (the 1.25x input the whole family charges, and reported by two aggregators), the $4/$20 batch rate (the 50% rule, not a first-party read), and the 272K long-context threshold — most write-ups did NOT confirm that tier for this id, one stated the $16/$0.80/$60 figures outright, and one explicitly called it speculation that 6.3 retains 6.2's cliff. It is carried because those figures are exactly the family-wide 2x/1.5x multipliers applied to this model's base rates, i.e. the rule rather than a new number; re-check it from the pricing page at the first audit that can reach openai.com.",
+        support_images=True,
+        support_files=True,
+        support_streaming=True,
+        supports_json_mode=True,
+        supports_tool_call=True,
+        reasoning=True,
+        maximum_context_tokens=1050000,
+        maximum_output_tokens=128000,
+        token_param_name="max_completion_tokens",
+        supports_temperature=False,
+        input_cost_hint=8.0,
+        output_cost_hint=40.0,
+        cache_read_cost_hint=0.40,  # 5% of input — the GPT-6.1/6.2/6.3 rate
+        cache_write_cost_hint=10.0,  # Cache writes: 1.25x input (30-min TTL)
+    ),
     "gpt-6.2-astra": ModelConfig(
         model_identifier="gpt-6.2-astra",
         name="gpt-6.2-astra",
-        description="OpenAI's newest and most capable model (generally available November 17, 2026, in the API alongside ChatGPT Work and Codex) and the new capability ceiling of this catalog, for the hardest coding, reasoning and long-horizon agentic work. It supersedes GPT-6 Astra and is CHEAPER ON EVERY COLUMN, which is unusual for a top-tier release: $8/$40 per 1M input/output tokens against $10/$50 (20% off), and cached input $0.40 against $1.00 — a 60% cut, because GPT-6.2 reads cached input at 5% of the input rate where the GPT-6 tier read at 10%. That 5% rate is the one GPT-6.1 Sol introduced and it now covers both 6.2 models. Past 272K input tokens the whole request bills at 2x input and cache / 1.5x output ($16/$60), the same family-wide surcharge as every other GPT-6 model. 1.05M context window (922K of it input), 128K max output, text and image input (plus PDF through the Responses API `file` input), structured outputs, prompt caching. Batch is $4/$20 and `-fast` runs at $16/$80, both the usual multiples. SAME PARAMETER CONTRACT AS THE REST OF GPT-6: temperature, top_p, top_logprobs and logprobs are removed, and prompt_cache_retention is replaced by prompt_cache_options.ttl. The EFFORT SCALE is GPT-6 Astra's, not GPT-6.1 Terra's: effort runs low through max and defaults to medium, and `none`/`minimal` return a 400 — so there is no effort level at which Chat Completions will call function tools, and tool calling here is Responses-only. `reasoning.mode: \"pro\"` is NOT documented for this tier and is therefore not offered here. TWO FIGURES BELOW ARE SINGLE-SOURCED, flagged so a later audit does not read them as settled: the $10 cache-write rate (one write-up, though it is exactly the 1.25x input the whole GPT-6 family charges, which is why it is carried), and the long-context cached-input rate, which follows the 2x rule rather than being published. OpenAI has announced NO deprecation for GPT-6 Astra, GPT-6.1 Sol or GPT-6.1 Terra alongside this release, so the older tiers are superseded rather than expiring — do not read this entry as putting any of them on a clock.",
+        description="Legacy — succeeded by GPT-6.3 Astra (December 11, 2026) at the IDENTICAL $8/$40 per 1M input/output tokens with the same $0.40 cached input, so there is no cost argument for staying and this is kept for pinned workloads only. OpenAI has published no shutdown date for this id, so nothing expires. THERE IS NO CAPABILITY ARGUMENT EITHER, and that is worth stating because most legacy entries in this file do have one: the parameter contract, effort scale, context window and output cap are all unchanged on 6.3, so the swap is an id change and a capability gain with nothing traded away. The only reasons to stay here are a pinned workload or a prompt tuned to this model. Generally available November 17, 2026, in the API alongside ChatGPT Work and Codex; it held the capability ceiling for 24 days. It superseded GPT-6 Astra and was CHEAPER ON EVERY COLUMN, which is unusual for a top-tier release: $8/$40 against $10/$50 (20% off), and cached input $0.40 against $1.00 — a 60% cut, because GPT-6.2 reads cached input at 5% of the input rate where the GPT-6 tier read at 10%. That 5% rate is the one GPT-6.1 Sol introduced and it now covers the 6.1, 6.2 and 6.3 tiers alike. NOTE THE TWO RELEASES PULL IN OPPOSITE DIRECTIONS ON PRICE — 6.2 undercut its predecessor, 6.3 matched this entry exactly — so neither \"newer is cheaper\" nor \"newer is dearer\" is a rule to apply to the next one. Past 272K input tokens the whole request bills at 2x input and cache / 1.5x output ($16/$60), the same family-wide surcharge as every other GPT-6 model. 1.05M context window (922K of it input), 128K max output, text and image input (plus PDF through the Responses API `file` input), structured outputs, prompt caching. It has NO audio or video input and no persistent reasoning mode — both arrived with 6.3 — so those are the capability reasons to move. Batch is $4/$20 and `-fast` runs at $16/$80, both the usual multiples. SAME PARAMETER CONTRACT AS THE REST OF GPT-6: temperature, top_p, top_logprobs and logprobs are removed, and prompt_cache_retention is replaced by prompt_cache_options.ttl. The EFFORT SCALE is GPT-6 Astra's, not GPT-6.1 Terra's: effort runs low through max and defaults to medium, and `none`/`minimal` return a 400 — so there is no effort level at which Chat Completions will call function tools, and tool calling here is Responses-only. GPT-6.3 Astra keeps this scale exactly. `reasoning.mode: \"pro\"` is NOT documented for this tier and is therefore not offered here. TWO FIGURES BELOW ARE SINGLE-SOURCED, flagged so a later audit does not read them as settled: the $10 cache-write rate (one write-up, though it is exactly the 1.25x input the whole GPT-6 family charges, which is why it is carried), and the long-context cached-input rate, which follows the 2x rule rather than being published. OpenAI has announced NO deprecation for GPT-6 Astra, GPT-6.1 Sol, GPT-6.1 Terra or this id alongside the 6.3 release, so the older tiers are superseded rather than expiring — do not read the entry above as putting any of them on a clock.",
         support_images=True,
         support_files=True,
         support_streaming=True,
@@ -727,7 +844,7 @@ OPENAI_MODELS: Dict[str, ModelConfig] = {
     "gpt-6.2-sol": ModelConfig(
         model_identifier="gpt-6.2-sol",
         name="gpt-6.2-sol",
-        description="The recommended default for most workloads (generally available November 17, 2026 alongside GPT-6.2 Astra): the cost-efficient high-end tier for agentic coding, computer use and professional work, succeeding GPT-6.1 Sol. The migration is an ID SWAP AND NOTHING ELSE on price: $2/$10 per 1M input/output tokens with cached input at $0.10 and cache writes at $2.50 are exactly GPT-6.1 Sol's numbers, so a costing model built on that entry carries over unchanged — the gain is capability, not rate. Reserve GPT-6.2 Astra for when this model at high effort falls short, and note Astra is now only 4x this model's input price rather than the 5x GPT-6 Astra was. Past 272K input tokens the whole request bills at 2x input and cache / 1.5x output ($4/$15). 1.05M context window (922K of it input), 128K max output, text and image input (plus PDF through the Responses API `file` input), structured outputs, prompt caching. Batch is $1/$5 and `-fast` runs at $4/$20. Same parameter contract as the rest of GPT-6: temperature, top_p, top_logprobs and logprobs are removed, and prompt_cache_retention is replaced by prompt_cache_options.ttl. EFFORT runs low through max and defaults to medium; `none`/`minimal` return a 400, as on GPT-6.1 Sol and Astra, so tool calling is Responses-only here too — GPT-6.1 Terra and GPT-6 Sol/Luna remain the only models in this catalog that can call function tools over Chat Completions. `reasoning.mode: \"pro\"` is NOT documented for this tier. No Ultrafast service tier has been announced for either 6.2 model; GPT-6.1 Sol's `service_tier: \"ultrafast\"` at $12/$60 is documented on that id, not this one, so do not assume it carries over. OpenAI has published no deprecation for GPT-6.1 Sol, so that entry stays callable and is kept below for pinned workloads.",
+        description="The recommended default for most workloads (generally available November 17, 2026 alongside GPT-6.2 Astra): the cost-efficient high-end tier for agentic coding, computer use and professional work, succeeding GPT-6.1 Sol. IT IS STILL THE CURRENT SOL TIER — the December 11, 2026 GPT-6.3 release covered Astra only, and OpenAI's release FAQ says outright that there is no GPT-6.3 Sol, so `gpt-6.3-sol` 404s and nothing supersedes this entry. The migration from 6.1 was an ID SWAP AND NOTHING ELSE on price: $2/$10 per 1M input/output tokens with cached input at $0.10 and cache writes at $2.50 are exactly GPT-6.1 Sol's numbers, so a costing model built on that entry carries over unchanged — the gain is capability, not rate. Reserve GPT-6.3 Astra for when this model at high effort falls short, and note Astra is still only 4x this model's input price rather than the 5x GPT-6 Astra was, because 6.3 held 6.2's $8/$40. Past 272K input tokens the whole request bills at 2x input and cache / 1.5x output ($4/$15). 1.05M context window (922K of it input), 128K max output, text and image input (plus PDF through the Responses API `file` input), structured outputs, prompt caching. Batch is $1/$5 and `-fast` runs at $4/$20. Same parameter contract as the rest of GPT-6: temperature, top_p, top_logprobs and logprobs are removed, and prompt_cache_retention is replaced by prompt_cache_options.ttl. EFFORT runs low through max and defaults to medium; `none`/`minimal` return a 400, as on GPT-6.1 Sol and Astra, so tool calling is Responses-only here too — GPT-6.1 Terra and GPT-6 Sol/Luna remain the only models in this catalog that can call function tools over Chat Completions. `reasoning.mode: \"pro\"` is NOT documented for this tier. No Ultrafast service tier has been announced for either 6.2 model or for GPT-6.3 Astra; GPT-6.1 Sol's `service_tier: \"ultrafast\"` at $12/$60 is documented on that id, not this one, so do not assume it carries over. The audio/video input and persistent reasoning mode that arrived with GPT-6.3 Astra are on that id only and have NOT been given to this one. OpenAI has published no deprecation for GPT-6.1 Sol, so that entry stays callable and is kept below for pinned workloads.",
         support_images=True,
         support_files=True,
         support_streaming=True,
@@ -762,7 +879,7 @@ OPENAI_MODELS: Dict[str, ModelConfig] = {
     "gpt-6.1-terra": ModelConfig(
         model_identifier="gpt-6.1-terra",
         name="gpt-6.1-terra",
-        description="The cost-efficiency pick of the catalog (generally available October 26, 2026): the first Terra-class release since GPT-5.6, aimed at fast computer use, visual reasoning and everyday professional work. NO LONGER OpenAI's newest model — GPT-6.2 Astra and GPT-6.2 Sol shipped November 17, 2026 — and it was never the cheapest here either (GPT-6 Luna is, at $0.10/$0.50). OpenAI measures it 15 percentage points above GPT-5.6 Terra at medium effort for roughly a third of the cost, and Artificial Analysis puts its low and medium levels on the cost-efficiency frontier. It is NOT the capability ceiling: OpenAI recommends a Sol tier or Astra for the hardest coding, and independent benchmarks place Terra below both. $1/$5 per 1M input/output tokens — half or less of GPT-5.6 Terra's $2/$12 and half of GPT-6.2 Sol's $2/$10 — with cached input at $0.05 (5% of input, the rate GPT-6.1 introduced and GPT-6.2 kept; the GPT-6 tier reads at 10%) and cache writes at $1.25 for 30-minute retention, $2.50 for 12-hour. Past 272K input tokens the whole request bills at 2x input and cache / 1.5x output ($2/$7.50, cache reads $0.10). 1.05M context window (922K of it input), 128K max output, text and image input (plus PDF), text output, structured outputs, prompt caching. Same parameter contract as the rest of GPT-6: temperature, top_p, top_logprobs and logprobs are removed, and prompt_cache_retention is replaced by prompt_cache_options.ttl. The EFFORT SCALE is the one place it parts from GPT-6.1 Sol, and it parts in the useful direction: all six levels — none, low, medium (the default), high, xhigh, max — where Sol and Astra both 400 on `none`. That makes this the only GPT-6.1 model whose function tools can be called over Chat Completions; above `none` tool calling is Responses-only, as elsewhere in the family. Scattered reports say effort `none` also re-admits temperature and top_p on this model; that is not documented by OpenAI, every call site here runs at the medium default, and `supports_temperature` is a single flag that cannot be made conditional on effort, so the sampling parameters stay dropped unconditionally. `reasoning.mode: \"pro\"` is NOT documented for the GPT-6.1 tier and is therefore not offered here. OpenAI has announced no deprecation for GPT-5.6 Terra alongside this release, so the older mid tier is superseded rather than expiring.",
+        description="The cost-efficiency pick of the catalog (generally available October 26, 2026): the first Terra-class release since GPT-5.6, aimed at fast computer use, visual reasoning and everyday professional work. IT IS STILL THE CURRENT TERRA TIER — neither the GPT-6.2 release nor GPT-6.3 Astra covered Terra, so `gpt-6.2-terra` and `gpt-6.3-terra` both 404 and nothing supersedes this entry. It is NO LONGER OpenAI's newest model — GPT-6.2 Astra and GPT-6.2 Sol shipped November 17, 2026 and GPT-6.3 Astra on December 11, 2026 — and it was never the cheapest here either (GPT-6 Luna is, at $0.10/$0.50). OpenAI measures it 15 percentage points above GPT-5.6 Terra at medium effort for roughly a third of the cost, and Artificial Analysis puts its low and medium levels on the cost-efficiency frontier. It is NOT the capability ceiling: OpenAI recommends a Sol tier or Astra for the hardest coding, and independent benchmarks place Terra below both. $1/$5 per 1M input/output tokens — half or less of GPT-5.6 Terra's $2/$12 and half of GPT-6.2 Sol's $2/$10 — with cached input at $0.05 (5% of input, the rate GPT-6.1 introduced and GPT-6.2 kept; the GPT-6 tier reads at 10%) and cache writes at $1.25 for 30-minute retention, $2.50 for 12-hour. Past 272K input tokens the whole request bills at 2x input and cache / 1.5x output ($2/$7.50, cache reads $0.10). 1.05M context window (922K of it input), 128K max output, text and image input (plus PDF), text output, structured outputs, prompt caching. Same parameter contract as the rest of GPT-6: temperature, top_p, top_logprobs and logprobs are removed, and prompt_cache_retention is replaced by prompt_cache_options.ttl. The EFFORT SCALE is the one place it parts from GPT-6.1 Sol, and it parts in the useful direction: all six levels — none, low, medium (the default), high, xhigh, max — where Sol and Astra both 400 on `none`. That makes this the only GPT-6.1 model whose function tools can be called over Chat Completions; above `none` tool calling is Responses-only, as elsewhere in the family. Scattered reports say effort `none` also re-admits temperature and top_p on this model; that is not documented by OpenAI, every call site here runs at the medium default, and `supports_temperature` is a single flag that cannot be made conditional on effort, so the sampling parameters stay dropped unconditionally. `reasoning.mode: \"pro\"` is NOT documented for the GPT-6.1 tier and is therefore not offered here. OpenAI has announced no deprecation for GPT-5.6 Terra alongside this release, so the older mid tier is superseded rather than expiring.",
         support_images=True,
         support_files=True,
         support_streaming=True,
@@ -805,7 +922,7 @@ OPENAI_MODELS: Dict[str, ModelConfig] = {
     "gpt-6-astra": ModelConfig(
         model_identifier="gpt-6-astra",
         name="gpt-6-astra",
-        description="Legacy — succeeded by GPT-6.2 Astra (November 17, 2026), which is both stronger and cheaper on every column ($8/$40 against the $10/$50 below, cached input $0.40 against $1.00 because 6.2 reads cache at 5% of input rather than 10%), so new work belongs there and this is kept for pinned workloads only. OpenAI has published no shutdown date for this id, so nothing expires. IT WAS OpenAI's flagship and most capable model from September 3, 2026 until that release, and the description below is retained because the capability notes still apply to pinned traffic: a single dense reasoning model for complex coding, reasoning, and long-horizon agentic work. It had already stopped being the newest model well before 6.2 — GPT-6 Sol and GPT-6 Luna shipped September 22, 2026 beneath it, GPT-6.1 Sol on September 29, GPT-6.1 Terra on October 26. 1.05M context window, 128K max output. $10/$50 per 1M input/output tokens, with cached input at $1 and cache writes at $12.50; past 272K input tokens the whole request bills at $20/$2/$75. Effort is the biggest cost dial — Artificial Analysis measures a 3.6x swing from low to max. Its parameter contract differs from GPT-5.6: temperature, top_p, top_logprobs (and logprobs on Chat Completions) are removed, prompt_cache_retention is replaced by prompt_cache_options.ttl, and the effort scale drops none/minimal — unlike Sol and Luna, Astra returns a 400 on `none` (GPT-6.1 Sol and both GPT-6.2 models share that restriction). Tool calling requires the Responses API; `max` effort is Responses-only. Appending -fast to the model id runs it at up to 2x speed for 2x the price, and the Ultrafast service tier (announced at DevDay, live on this model) runs up to 6x faster at 6x the price — $60/$300, a tier the 6.2 pair has NOT been given, so Ultrafast is a reason to stay here. One piece of history worth keeping, because it explains the gap: OpenAI cancelled GPT-6.1 Astra, its planned October successor, over internal safety findings, confirmed publicly at DevDay on September 29, 2026 — which is why this model held the ceiling for ten weeks longer than the release cadence implied, and why the successor arrived as 6.2 rather than 6.1.",
+        description="Legacy, two generations behind — succeeded by GPT-6.2 Astra (November 17, 2026), which is both stronger and cheaper on every column ($8/$40 against the $10/$50 below, cached input $0.40 against $1.00 because 6.2 reads cache at 5% of input rather than 10%), and then by GPT-6.3 ASTRA (December 11, 2026) at those identical 6.2 rates, so NEW WORK BELONGS ON 6.3 — not on the 6.2 entry above, which this file also marks legacy — and this is kept for pinned workloads only. OpenAI has published no shutdown date for this id, so nothing expires. IT WAS OpenAI's flagship and most capable model from September 3, 2026 until that release, and the description below is retained because the capability notes still apply to pinned traffic: a single dense reasoning model for complex coding, reasoning, and long-horizon agentic work. It had already stopped being the newest model well before 6.2 — GPT-6 Sol and GPT-6 Luna shipped September 22, 2026 beneath it, GPT-6.1 Sol on September 29, GPT-6.1 Terra on October 26. 1.05M context window, 128K max output. $10/$50 per 1M input/output tokens, with cached input at $1 and cache writes at $12.50; past 272K input tokens the whole request bills at $20/$2/$75. Effort is the biggest cost dial — Artificial Analysis measures a 3.6x swing from low to max. Its parameter contract differs from GPT-5.6: temperature, top_p, top_logprobs (and logprobs on Chat Completions) are removed, prompt_cache_retention is replaced by prompt_cache_options.ttl, and the effort scale drops none/minimal — unlike Sol and Luna, Astra returns a 400 on `none` (GPT-6.1 Sol and both GPT-6.2 models share that restriction). Tool calling requires the Responses API; `max` effort is Responses-only. Appending -fast to the model id runs it at up to 2x speed for 2x the price, and the Ultrafast service tier (announced at DevDay, live on this model) runs up to 6x faster at 6x the price — $60/$300, a tier the 6.2 pair has NOT been given, so Ultrafast is a reason to stay here. One piece of history worth keeping, because it explains the gap: OpenAI cancelled GPT-6.1 Astra, its planned October successor, over internal safety findings, confirmed publicly at DevDay on September 29, 2026 — which is why this model held the ceiling for ten weeks longer than the release cadence implied, and why the successor arrived as 6.2 rather than 6.1.",
         support_images=True,
         support_files=True,
         support_streaming=True,
@@ -846,7 +963,7 @@ OPENAI_MODELS: Dict[str, ModelConfig] = {
     "gpt-6-luna": ModelConfig(
         model_identifier="gpt-6-luna",
         name="gpt-6-luna",
-        description="The fast, cost-efficient tier of the GPT-6 family (generally available September 22, 2026), for high-volume, latency-sensitive work: extraction, classification, structured summarisation and lightweight agentic steps. Still current, and still the cheapest entry in this catalog: the September 29, 2026 GPT-6.1 release covered the Sol tier only and the November 17, 2026 GPT-6.2 release covered Astra and Sol only, so there is no GPT-6.1 Luna and no GPT-6.2 Luna — both ids 404 — and this remains the cheap tier to steer to. OpenAI positions it as matching the previous generation's flagship quality at roughly a tenth of its cost. Priced at $0.10/$0.50 per 1M input/output tokens — half GPT-5.6 Luna's $0.20/$1.20 and the cheapest model in this catalog — with cached input at $0.01 and cache writes at $0.125. These are standard rates, not a promotion. Past 272K input tokens the whole request bills at 2x input / 1.5x output. 1.05M context window (922K of it input), 128K max output, text and image input. Effort runs none through max and defaults to medium; `none` is what Chat Completions requires to call function tools, and anything above it needs the Responses API. Same parameter contract as the rest of GPT-6: temperature, top_p, top_logprobs and logprobs are removed, and prompt_cache_retention is replaced by prompt_cache_options.ttl. Pro is `reasoning.mode`, not a separate model id.",
+        description="The fast, cost-efficient tier of the GPT-6 family (generally available September 22, 2026), for high-volume, latency-sensitive work: extraction, classification, structured summarisation and lightweight agentic steps. Still current, and still the cheapest entry in this catalog: the September 29, 2026 GPT-6.1 release covered the Sol tier only, the November 17, 2026 GPT-6.2 release covered Astra and Sol only, and the December 11, 2026 GPT-6.3 release covered Astra alone, so there is no GPT-6.1 Luna, no GPT-6.2 Luna and no GPT-6.3 Luna — all three ids 404 — and this remains the cheap tier to steer to. THREE CONSECUTIVE RELEASES HAVE NOW SKIPPED THIS TIER, which is the reason to stop expecting a successor and plan around this entry rather than waiting for one. OpenAI positions it as matching the previous generation's flagship quality at roughly a tenth of its cost. Priced at $0.10/$0.50 per 1M input/output tokens — half GPT-5.6 Luna's $0.20/$1.20 and the cheapest model in this catalog — with cached input at $0.01 and cache writes at $0.125. These are standard rates, not a promotion. Past 272K input tokens the whole request bills at 2x input / 1.5x output. 1.05M context window (922K of it input), 128K max output, text and image input. Effort runs none through max and defaults to medium; `none` is what Chat Completions requires to call function tools, and anything above it needs the Responses API. Same parameter contract as the rest of GPT-6: temperature, top_p, top_logprobs and logprobs are removed, and prompt_cache_retention is replaced by prompt_cache_options.ttl. Pro is `reasoning.mode`, not a separate model id.",
         support_images=True,
         support_files=True,
         support_streaming=True,
@@ -1149,6 +1266,7 @@ OPENAI_PARAMETERS: list[ParameterConfig] = [
         # `server/core/llms/bedrock.py` keeps its own map on the Django side and
         # is outside this package's tests.
         max_value={
+            "gpt-6.3-astra": 128000,
             "gpt-6.2-astra": 128000,
             "gpt-6.2-sol": 128000,
             "gpt-6.1-terra": 128000,
@@ -1209,11 +1327,12 @@ OPENAI_PARAMETERS: list[ParameterConfig] = [
         options=["standard", "pro"],
         # Deliberately NOT `_GPT6_MODELS`: OpenAI documents `reasoning.mode` on
         # GPT-5.6, Astra and GPT-6 Sol/Luna, but not on the GPT-6.1 tier and
-        # not on GPT-6.2 either. An undocumented mode offered in a dropdown is
-        # a 400 waiting to be picked, so 6.1 and 6.2 are both excluded until
-        # OpenAI publishes it. Note this means the newest model in the catalog
-        # (GPT-6.2 Astra) offers no pro mode while the model it supersedes
-        # (GPT-6 Astra) does — correct, not an oversight.
+        # not on GPT-6.2 or GPT-6.3 either. An undocumented mode offered in a
+        # dropdown is a 400 waiting to be picked, so 6.1, 6.2 and 6.3 are all
+        # excluded until OpenAI publishes it. Note this means the newest model
+        # in the catalog (GPT-6.3 Astra) offers no pro mode while GPT-6 Astra,
+        # three releases behind it, does — correct, not an oversight, and now
+        # true across three consecutive releases rather than one.
         supported_models=list(
             _GPT56_MODELS | _GPT6_ASTRA_MODELS | _GPT6_SOL_LUNA_MODELS
         ),
@@ -1253,6 +1372,18 @@ _REASONING_EFFORT_OPTIONS = {
     **{
         model: ["low", "medium", "high", "xhigh", "max"]
         for model in _GPT62_MODELS
+    },
+    # GPT-6.3 Astra keeps that scale unchanged — OpenAI's model page lists low
+    # through max for a fixed effort — so tool calling stays Responses-only
+    # here too. What it ADDS is persistent reasoning, and that is not a sixth
+    # level: the same page says to OMIT reasoning effort when using it, and
+    # this list is the set of values the client sends ONE of, so "send nothing"
+    # has no spelling here. Adding a `persistent` option would put a value
+    # OpenAI does not document behind a dropdown; a caller that wants the mode
+    # drops the parameter at the call site instead. See `_GPT63_MODELS`.
+    **{
+        model: ["low", "medium", "high", "xhigh", "max"]
+        for model in _GPT63_MODELS
     },
     # GPT-6.1 Terra does NOT follow its 6.1 sibling: it restores `none`, giving
     # it all six levels. Inheriting Sol's scale here would hide the one level

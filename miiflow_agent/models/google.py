@@ -155,8 +155,9 @@ _NO_SAMPLING_PARAMS = {
 # September 2026) is excluded for the same reason: it is a video generation and
 # editing model billed per second of video, not per token.
 #
-# Also deliberately absent: the Nano Banana image models (gemini-nano-banana-2.1,
-# gemini-3.1-flash-image, gemini-3.1-flash-lite-image, gemini-3-pro-image).
+# Also deliberately absent: the Nano Banana image models (gemini-nano-banana-3,
+# gemini-nano-banana-2.1, gemini-3.1-flash-image, gemini-3.1-flash-lite-image,
+# gemini-3-pro-image).
 # They output images, billed per image token at a different rate from their
 # text and thinking tokens, which a text ModelConfig cannot describe. miiflow-web
 # catalogs them with their rates in server/core/gemini_image_models.py.

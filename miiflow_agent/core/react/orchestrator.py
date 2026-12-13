@@ -927,7 +927,7 @@ class ReActOrchestrator:
 
                 # Legacy dual-write to ctx.deps for callers that haven't
                 # migrated to ctx.run_state.* yet. Remove once every reader
-                # (the dispatch closures, batch_executor, memory_fs_tools)
+                # (the dispatch closures, memory_fs_tools)
                 # has been switched. New code should NOT read these keys.
                 if deps_is_dict:
                     context.deps["dispatch_counter"] = (

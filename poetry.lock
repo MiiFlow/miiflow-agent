@@ -2594,20 +2594,20 @@ instruments = ["anthropic (>=0.84.0)"]
 
 [[package]]
 name = "openinference-instrumentation-google-genai"
-version = "1.7.0"
+version = "1.7.1"
 description = "OpenInference Google GenAI Instrumentation"
 optional = true
 python-versions = "<3.16,>=3.10"
 groups = ["main"]
 markers = "extra == \"all\" or extra == \"observability\""
 files = [
-    {file = "openinference_instrumentation_google_genai-1.7.0-py3-none-any.whl", hash = "sha256:57a548f2cafaf90c9098793005749bb6b6b53f6329cc6b2b1620bc152ec39c34"},
-    {file = "openinference_instrumentation_google_genai-1.7.0.tar.gz", hash = "sha256:834781a9fb1f0ebafb5927b3935a74605736bfbb3def4a9649dc7df8b863d752"},
+    {file = "openinference_instrumentation_google_genai-1.7.1-py3-none-any.whl", hash = "sha256:3c32540003e2e6523e653fc81741ec30a5151bec1093ea0ef2baa41cea3ff790"},
+    {file = "openinference_instrumentation_google_genai-1.7.1.tar.gz", hash = "sha256:82c9f15e3273f03dbb3d051f28e841541741999d3f4f7f70b675878be32854c0"},
 ]
 
 [package.dependencies]
-openinference-instrumentation = ">=0.1.83"
-openinference-semantic-conventions = ">=0.1.46"
+openinference-instrumentation = ">=0.1.84"
+openinference-semantic-conventions = ">=0.1.48"
 opentelemetry-api = "*"
 opentelemetry-instrumentation = "*"
 opentelemetry-semantic-conventions = "*"
@@ -2619,21 +2619,21 @@ test = ["google-genai (>=2.0.0)", "opentelemetry-sdk"]
 
 [[package]]
 name = "openinference-instrumentation-openai"
-version = "0.1.78"
+version = "0.1.79"
 description = "OpenInference OpenAI Instrumentation"
 optional = true
 python-versions = "<3.16,>=3.10"
 groups = ["main"]
 markers = "extra == \"all\" or extra == \"observability\""
 files = [
-    {file = "openinference_instrumentation_openai-0.1.78-py3-none-any.whl", hash = "sha256:7224405c5573f9131300a1a610223261ae9f4e9557ddb7360773d99655385508"},
-    {file = "openinference_instrumentation_openai-0.1.78.tar.gz", hash = "sha256:8c2e8a9b6ca6d7059499b26d0205a60f1cb1bde45fbcdf86be8f33d9ebc0695f"},
+    {file = "openinference_instrumentation_openai-0.1.79-py3-none-any.whl", hash = "sha256:db6b304cfb14478b1f060a2ccb7ac3095e3fad28f6328ea366da3662aabf5960"},
+    {file = "openinference_instrumentation_openai-0.1.79.tar.gz", hash = "sha256:eeaf9583f45b9e842dc47f8de866dbbcbe21c8b6740c70ac3d687e4995f8d9a7"},
 ]
 
 [package.dependencies]
 anyio = ">=3.5.0"
-openinference-instrumentation = ">=0.1.83"
-openinference-semantic-conventions = ">=0.1.46"
+openinference-instrumentation = ">=0.1.84"
+openinference-semantic-conventions = ">=0.1.48"
 opentelemetry-api = "*"
 opentelemetry-instrumentation = "*"
 opentelemetry-semantic-conventions = ">=0.46b0"

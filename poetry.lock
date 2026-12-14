@@ -2547,19 +2547,19 @@ voice-helpers = ["numpy (>=2.0.2)", "sounddevice (>=0.5.1)"]
 
 [[package]]
 name = "openinference-instrumentation"
-version = "0.1.84"
+version = "0.1.86"
 description = "OpenInference instrumentation utilities"
 optional = true
 python-versions = "<3.16,>=3.10"
 groups = ["main"]
-markers = "extra == \"observability\" or extra == \"all\""
+markers = "extra == \"all\" or extra == \"observability\""
 files = [
-    {file = "openinference_instrumentation-0.1.84-py3-none-any.whl", hash = "sha256:9f721eb6caf3473769fb223f3702042c3212e389c2cb51c54161a37026f264fe"},
-    {file = "openinference_instrumentation-0.1.84.tar.gz", hash = "sha256:427f82a5b59702d684786dca0f24e4fd7baf6d273b4f18d7991dfa921bc77890"},
+    {file = "openinference_instrumentation-0.1.86-py3-none-any.whl", hash = "sha256:7c7fb8a2a9df8f3935d4135ecd26b1c5fa6ef745fea1d3991fd870da67636b91"},
+    {file = "openinference_instrumentation-0.1.86.tar.gz", hash = "sha256:b83e1a66197eb644ef40e7540daa0c60013de861c46dfb47271b4eef82858cf5"},
 ]
 
 [package.dependencies]
-openinference-semantic-conventions = ">=0.1.46"
+openinference-semantic-conventions = ">=0.1.48"
 opentelemetry-api = "*"
 opentelemetry-sdk = "*"
 wrapt = ">=1.14.0,<3"
@@ -2645,15 +2645,15 @@ instruments = ["openai (>=2.8.0)"]
 
 [[package]]
 name = "openinference-semantic-conventions"
-version = "0.1.47"
+version = "0.1.48"
 description = "OpenInference Semantic Conventions"
 optional = true
 python-versions = "<3.16,>=3.10"
 groups = ["main"]
 markers = "extra == \"all\" or extra == \"observability\""
 files = [
-    {file = "openinference_semantic_conventions-0.1.47-py3-none-any.whl", hash = "sha256:ae3ab8af07f61dc17da1a396a56e63b5d931386778f767818ab6a57d004fbf46"},
-    {file = "openinference_semantic_conventions-0.1.47.tar.gz", hash = "sha256:9278e6cbd93ef1d0faa80298ceedd59cd88133c1b8a1a5e2747dc7927eec295a"},
+    {file = "openinference_semantic_conventions-0.1.48-py3-none-any.whl", hash = "sha256:efbb03253a5900ca5b3a916d36e6253cadfae3007b209266c1d23c0406fcaf16"},
+    {file = "openinference_semantic_conventions-0.1.48.tar.gz", hash = "sha256:609f4a2a7cdc14b30dddefe44416d89f0df501fe799aed150b1f19f913b1fdcd"},
 ]
 
 [[package]]
@@ -4970,7 +4970,7 @@ repair = ["scikit-learn (>=1.0)", "scipy (>=1.6.3)"]
 
 [extras]
 agui = ["ag-ui-protocol"]
-all = ["Pillow", "PyMuPDF", "ag-ui-protocol", "google-genai", "groq", "mcp", "mistralai", "openinference-instrumentation-anthropic", "openinference-instrumentation-google-genai", "openinference-instrumentation", "openinference-instrumentation-openai", "opentelemetry-api", "opentelemetry-exporter-otlp", "opentelemetry-sdk", "prometheus-client", "yfinance"]
+all = ["Pillow", "PyMuPDF", "ag-ui-protocol", "google-genai", "groq", "mcp", "mistralai", "openinference-instrumentation", "openinference-instrumentation-anthropic", "openinference-instrumentation-google-genai", "openinference-instrumentation-openai", "opentelemetry-api", "opentelemetry-exporter-otlp", "opentelemetry-sdk", "prometheus-client", "yfinance"]
 examples = ["yfinance"]
 google = ["google-genai"]
 groq = ["groq"]
@@ -4978,7 +4978,7 @@ images = ["Pillow"]
 mcp = ["mcp"]
 mistral = ["mistralai"]
 multimedia = ["Pillow", "PyMuPDF"]
-observability = ["openinference-instrumentation-anthropic", "openinference-instrumentation-google-genai", "openinference-instrumentation", "openinference-instrumentation-openai", "opentelemetry-api", "opentelemetry-exporter-otlp", "opentelemetry-sdk", "prometheus-client"]
+observability = ["openinference-instrumentation", "openinference-instrumentation-anthropic", "openinference-instrumentation-google-genai", "openinference-instrumentation-openai", "opentelemetry-api", "opentelemetry-exporter-otlp", "opentelemetry-sdk", "prometheus-client"]
 pdf = ["PyMuPDF"]
 
 [metadata]

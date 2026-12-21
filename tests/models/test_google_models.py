@@ -5,6 +5,7 @@ import pytest
 from tests.utils.assertions import assert_output_cap_map_matches_catalog
 
 from miiflow_agent.models.google import (
+    _ROUTED_MODEL_IDS,
     GOOGLE_MODELS,
     GOOGLE_PARAMETERS,
     THINKING_LEVELS,
@@ -59,6 +60,14 @@ _CACHE_READ_RATIO_EXCEPTIONS: dict[str, float] = {
     # the same figure as gemini-3.8-flash's and gemini-3.6-flash's, but it is
     # 0.05x of Hydrogen's $1.50 input and 0.1x of their $0.75. Identical cache
     # rate, different ratio, different tier.
+    #   * gemini-helium — $1.50 input against $0.075 cached, catalogued
+    #     December 20, 2026. Hydrogen's numbers exactly, which is why this key
+    #     is a copy of Hydrogen's: Helium succeeds Hydrogen at an unchanged
+    #     price. It is the FIFTH id here at 0.05x and the first WITHOUT a
+    #     generation number — Google dropped the "4" on this release — so read
+    #     the note above as "the modern line reads cache at 5%, Gemini 3.x at
+    #     10%" rather than as a property of the string "gemini-4".
+    "gemini-helium": 0.05,
     "gemini-4-carbon": 0.05,
     "gemini-4-neon": 0.05,
     "gemini-4-hydrogen": 0.05,
@@ -257,6 +266,57 @@ def test_hydrogen_cache_rate_collides_with_the_flash_tier_at_a_different_ratio()
     assert hydrogen.input_cost_hint == 2 * flash.input_cost_hint
 
 
+def test_gemini_helium_matches_hydrogen_on_price_and_succeeds_it():
+    # ADDED DECEMBER 20, 2026. Helium is Google's named successor to Gemini 4
+    # Hydrogen and is priced IDENTICALLY to it on every column, which is the
+    # single thing most likely to be "corrected" by a later audit looking for
+    # the usual price delta between a model and the one it replaces. There is
+    # none: the gain Google claims is roughly 40% fewer output tokens at the
+    # same $7.50 per 1M, a token-COUNT difference no ModelConfig can express.
+    #
+    # The id has NO GENERATION NUMBER on purpose — `gemini-helium`, not
+    # `gemini-4-helium` — even though it inherits the Gemini 4 cache ratio and
+    # the Gemini 4 Flash slot. The numbered spelling is a 404.
+    helium = GOOGLE_MODELS["gemini-helium"]
+    hydrogen = GOOGLE_MODELS["gemini-4-hydrogen"]
+    assert helium.model_identifier == "models/gemini-helium"
+    assert "gemini-4-helium" not in GOOGLE_MODELS
+    assert (helium.input_cost_hint, helium.output_cost_hint) == (1.50, 7.50)
+    assert helium.cache_read_cost_hint == 0.075
+    assert (
+        helium.input_cost_hint,
+        helium.output_cost_hint,
+        helium.cache_read_cost_hint,
+    ) == (
+        hydrogen.input_cost_hint,
+        hydrogen.output_cost_hint,
+        hydrogen.cache_read_cost_hint,
+    )
+    # Hydrogen's window and non-streaming output cap too, NOT Carbon's 32,768.
+    assert helium.maximum_context_tokens == 1048576
+    assert helium.maximum_output_tokens == 65536
+    assert GOOGLE_MODELS["gemini-4-carbon"].maximum_output_tokens == 32768
+    # Sampling parameters must not be sent; the reports conflict on whether
+    # they are ignored or rejected, and either way the client drops them.
+    assert supports_temperature("gemini-helium") is False
+
+
+def test_hydrogen_is_kept_and_not_treated_as_routed_after_helium():
+    # THE REMOVAL THAT MUST NOT HAPPEN. Secondary write-ups describe Helium as
+    # having "retired" Hydrogen; what they describe is the Gemini APP picker.
+    # On the Gemini API — the surface this catalog's callers reach — Google has
+    # published no shutdown date for `gemini-4-hydrogen`, routes it nowhere,
+    # and Google Cloud still lists it generally available. So this is NOT the
+    # deprecated-with-automatic-routing case that took out gemini-4-argon,
+    # gemini-3.7-flash and gemini-3.5-flash, and the entry stays: a request
+    # naming the id is still answered by the model the entry describes, at the
+    # rates it declares, which is the whole of a ModelConfig's contract.
+    assert "gemini-4-hydrogen" in GOOGLE_MODELS
+    assert "gemini-4-hydrogen" not in _ROUTED_MODEL_IDS
+    # Its own scale is unchanged — Helium's extra `minimal` is not back-ported.
+    assert thinking_levels("gemini-4-hydrogen") == ("low", "medium", "high", "xhigh")
+
+
 def test_gemini_4_argon_is_removed_and_routed_to_carbon():
     # REMOVED ON DECEMBER 7, 2026. Google deprecated the id in its December 3,
     # 2026 changelog and routes it to gemini-4-carbon from December 15, 2026,
@@ -361,15 +421,41 @@ def test_uncatalogued_models_have_no_thinking_levels(model):
     assert thinking_levels(model) == ()
 
 
-def test_only_hydrogen_and_neon_take_xhigh_and_minimal_stays_off_pro_and_gemini_4():
+def test_xhigh_and_minimal_are_per_model_and_only_helium_takes_both():
     # `xhigh` is NOT a Gemini 4 family trait and this assertion is the guard
     # against assuming it is: Hydrogen and Neon take it, Carbon and Argon
     # return a 400 on it. Neon is the one most likely to be got wrong, because
     # it is DERIVED FROM CARBON and still follows Hydrogen here — so a reviewer
     # reasoning from lineage rather than from the model guide would put it on
     # Carbon's three-level scale and silently drop a level the model accepts.
+    #
+    # GEMINI HELIUM (December 18, 2026) BROKE THE OTHER HALF OF THIS TEST,
+    # which is why it is no longer named "only Hydrogen and Neon". It keeps
+    # Hydrogen's `xhigh` AND restores `minimal`, which every Gemini 4 model
+    # rejects with a 400 — so it is the first model in this catalog to take
+    # BOTH ENDS of the scale, and the old assertion that `minimal` belongs to
+    # the Flash-Lite tier alone is now false. The two ends are tracked
+    # separately below precisely so the next model that takes one but not the
+    # other fails here instead of being absorbed into a family rule.
     takes_xhigh = {name for name in GOOGLE_MODELS if "xhigh" in thinking_levels(name)}
-    assert takes_xhigh == {"gemini-4-hydrogen", "gemini-4-neon"}
+    assert takes_xhigh == {"gemini-helium", "gemini-4-hydrogen", "gemini-4-neon"}
+
+    takes_minimal = {name for name in GOOGLE_MODELS if "minimal" in thinking_levels(name)}
+    assert takes_minimal == {
+        "gemini-helium",
+        "gemini-3.6-flash",
+        "gemini-3.5-flash-lite",
+        "gemini-3.1-flash-lite",
+    }
+
+    # Helium is the intersection, and the only member of it.
+    assert takes_xhigh & takes_minimal == {"gemini-helium"}
+    assert thinking_levels("gemini-helium") == (
+        "minimal", "low", "medium", "high", "xhigh",
+    )
+
+    # `minimal` is still a 400 across Gemini 4 and on 3.1 Pro / 3.8 Flash.
+    # Helium restoring it does NOT make it a family trait to assume.
     for name in ("gemini-3.1-pro", "gemini-3.8-flash", "gemini-4-argon", "gemini-4-carbon",
                  "gemini-4-neon", "gemini-4-hydrogen"):
         assert "minimal" not in thinking_levels(name)

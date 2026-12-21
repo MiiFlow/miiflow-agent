@@ -718,6 +718,46 @@ _GPT_PRO_MODELS = {"gpt-5.5-pro", "gpt-5.4-pro"}
 # cannot send an absence through an options list, and the entry's description is
 # the right place for it.
 
+# DECEMBER 20, 2026 AUDIT: NOTHING CHANGED IN THIS FILE. No price moved, no
+# model was added and none was removed. GPT-6.3 Astra (December 11, 2026) is
+# still OpenAI's newest and most capable model, nine days on, and still the
+# capability ceiling here; `gpt-6.2-sol` is still the current Sol tier and the
+# recommended default, since the 6.3 release covered Astra alone. There is still
+# no GPT-6.3 Sol, Terra or Luna, and no GPT-7 has been announced.
+#
+# THE NEGATIVE IS RECORDED BECAUSE A MODEL DID LAND THIS WEEK — IN google.py.
+# Gemini Helium (December 18, 2026) was added there as the successor to Gemini 4
+# Hydrogen. That is the second consecutive week in which exactly one of the three
+# providers shipped, and the direction flipped: on December 11 it was this file
+# that gained an entry while the other two held still. An audit that assumes the
+# three catalogs move together will invent an entry here; they do not.
+#
+# ONE NON-EVENT WORTH NAMING so a later audit does not go looking for it as a
+# missing model: `gpt-live-1.2`, a realtime session model with video over WebRTC,
+# appears in OpenAI's API changelog this month and is DELIBERATELY ABSENT, for
+# the reason google.py gives for the Gemini Live pair and the Transcribe pair —
+# a realtime speech model is priced on separate per-modality audio and text
+# rates, where `ModelConfig` carries one input/output pair, so any entry would
+# misprice at least one modality. It is also not reached through `chat()`.
+#
+# THE TWO DATES THIS FILE CARRIES ARE UNCHANGED AND BOTH STILL AHEAD: gpt-4.1
+# and gpt-4.1-mini leave the API on January 14, 2027 (25 days out), and
+# gpt-5.4-nano on April 1, 2027. No new OpenAI shutdown notice landed in the
+# week to December 20. The Ultrafast watch item from November 23 is STILL OPEN
+# and still covers three models: no Ultrafast tier for either GPT-6.2 model or
+# for GPT-6.3 Astra. The `persistent` watch item below is also still open — no
+# source this week says whether OpenAI has made it a real `reasoning.effort`
+# value or kept it as "omit the parameter".
+#
+# SOURCING, DECEMBER 20, 2026: unchanged and at its worst. Every openai.com host
+# (platform, developers, help, and plain openai.com) still fails to resolve from
+# this environment, and BOTH aggregator fallbacks are now gone — openrouter.ai
+# since December 11 and artificialanalysis.ai as of this audit — so there is no
+# path from here to a first-party or aggregator read of OpenAI's pricing or
+# model pages. Every figure in this file remains search-result corroboration.
+# anthropic.py was read first-party again on this date, for the tenth audit
+# running, so the asymmetry that file's note describes holds unchanged.
+
 _GPT41_MODELS = {"gpt-4.1", "gpt-4.1-mini"}
 
 # OpenAI applies a request-wide surcharge once a 1.05M-context GPT-5 model's

@@ -369,6 +369,56 @@ from .base import ModelConfig, ParameterConfig, ParameterType
 # read off the vendor's own page. Keep that distinction when quoting across
 # providers.
 
+# THE DECEMBER 20, 2026 AUDIT CHANGED NOTHING IN THIS FILE EITHER, and the
+# negative is recorded for the same reason as the December 11 one, which now has
+# a second instance behind it: that week it was openai.py that gained an entry,
+# this week it is google.py (GEMINI HELIUM, December 18, 2026, successor to
+# Gemini 4 Hydrogen). TWO CONSECUTIVE WEEKS in which exactly one of the three
+# providers shipped and it was NOT Anthropic. An audit that reasons "a model
+# landed somewhere, so something must have landed here" invents entries; the
+# three catalogs move independently and this file has now held still across both.
+# All three first-party pages were read again on platform.claude.com — the
+# models overview, the pricing page and the deprecations page — and:
+#   * NO PRICE MOVED. All thirteen entries re-checked against all five columns
+#     of the pricing table (base input, 5m cache write, 1h cache write, cache
+#     hit, output). All thirteen still match, including the 0.025x cache-read
+#     ratio on the Fable 5.x pair, the 0.05x on Opus 5.5 and Sonnet 5.5 (and
+#     their $5/$8 and $2.50/$4 cache writes), the 0.1x everywhere else, Haiku
+#     5.5's two prompt-length tiers ($0.10/$0.50 under 100K, $0.50/$2.50 over)
+#     and Sonnet 5's footnote still calling $2/$10 the standard price.
+#   * NO MODEL WAS ADDED OR REMOVED. Claude Fable 5.2 (November 9, 2026) is
+#     still Anthropic's newest model, 41 days on, and Claude Opus 5.5 is still
+#     the recommended starting point for most workloads — the pricing page's own
+#     cost-optimization advice still opens with it by name. No context window,
+#     output cap or capability flag changed.
+#   * NO NEW DEPRECATION NOTICE. The deprecation history's most recent entry is
+#     STILL 2026-11-23 (Opus 4.5, retiring January 22, 2027, not catalogued
+#     here), so four weeks have passed with nothing added to that page. Every
+#     model this catalog carries is listed Active.
+#   * HAIKU 4.5 IS STILL ACTIVE, re-read directly on this date: no deprecation
+#     date, no retirement date, SIXTY-SIX days past its own October 15, 2026
+#     floor. The floor is now stale by more than the 60 days of notice Anthropic
+#     commits to, which is worth stating plainly because it makes the floor
+#     weaker evidence than ever and the entry no less correct: the signal to
+#     drop it is the arrival of a real dated notice, and there is none.
+# The nearest Anthropic date of any kind is still January 22, 2027 (Opus 4.5's
+# retirement, not carried here), so this file still has no scheduled work ahead
+# of it — unlike google.py (3.8 Flash and 3.6 Flash double on January 1, 2027,
+# twelve days out and now the nearest date in any of the three files) and
+# openai.py (the gpt-4.1 pair leaves the API January 14, 2027).
+#
+# SOURCING, DECEMBER 20, 2026: unchanged here and WORSE on the other two.
+# platform.claude.com remains readable (docs.claude.com 302s to it and the
+# redirect works), making this the tenth consecutive audit at which this file is
+# first-party-verified. On the same run every openai.com host (platform,
+# developers, help, and plain openai.com) and every Google host (ai.google.dev,
+# aistudio.google.com, docs.cloud.google.com) failed to resolve as before, and
+# BOTH aggregator fallbacks are now gone too — openrouter.ai since December 11
+# and artificialanalysis.ai as of this audit — so the new Gemini entry added
+# this week rests on search-result corroboration with no aggregator behind it,
+# where every number in this file was read off the vendor's own page. Keep that
+# distinction when quoting across providers.
+
 ANTHROPIC_MODELS: Dict[str, ModelConfig] = {
     # Ordered newest-first on purpose: `_resolve_model_name`'s third tier is a
     # SUBSTRING match, and "claude-fable-5" is a substring of every Fable 5.1

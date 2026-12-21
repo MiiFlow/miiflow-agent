@@ -4,6 +4,13 @@ All notable changes to miiflow-agent will be documented here.
 
 ## Unreleased
 
+### Added
+- **Gemini Helium (`models/google.py`)**: `gemini-helium` (December 18, 2026), Google's named successor to Gemini 4 Hydrogen. $1.50/$7.50 per 1M with $0.075 cache reads — Hydrogen's rates on every column — 1,048,576 context, 64K output on a plain non-streaming request, and five thinking levels, `minimal` through `xhigh`, with `high` as the default. **Note the id carries no generation number**: it is `gemini-helium`, not `gemini-4-helium`, although it succeeds a Gemini 4 model and keeps the Gemini 4 cache ratio. It is the only model in the catalog that takes both `minimal` and `xhigh`. Sampling parameters must not be sent; reports differ on whether Helium ignores them as Gemini 4 does or rejects them, so the catalog reports them as ineffective either way. Explicit context caching is unsupported (implicit only, from 4,096 tokens) and `thinking_budget` is still a 400, as across Gemini 4. Its max output is the least certain figure in the entry: sources disagree, and 64K is carried as the majority figure and the ceiling one non-streaming request reaches. Google's claim of roughly 40% fewer output tokens than Hydrogen for the same work is a token-count difference that `ModelConfig` cannot express, so costing a Helium workload from these rates is correct per token and may overstate it against the Hydrogen workload it replaces.
+
+### Changed
+- **Gemini 4 Hydrogen is marked legacy (`models/google.py`)**: superseded by Gemini Helium. **It is NOT removed and NOT deprecated**: Google has published no shutdown date for `gemini-4-hydrogen` on the Gemini API and does not route it anywhere, so the id still reaches Hydrogen at Hydrogen's rates. Write-ups describing Helium as having "retired" Hydrogen are describing the Gemini app's model picker, not the API. Two launch gaps on Helium can hold a workload here: no bidirectional voice over the Gemini Live API, and reportedly no EU API endpoint.
+- **Catalog descriptions follow the release (`models/google.py`, `server/core/llms/bedrock.py`)**: Gemini 4 Neon is no longer described as Google's newest text model, Gemini 4 Carbon now points cost-sensitive volume at Helium rather than Hydrogen, and the Bedrock Claude Opus 5.5 entry no longer implies Haiku 5.5 is the newest Claude model — Fable 5.2 is.
+
 ## [2.1.0] - 2026-12-16
 
 **A run that trips a safety condition gets one chance to recover before it stops, and Gemini reads PDFs directly.** Also four new models, two price corrections, and Gemini 4 Argon leaves the catalog. Two changes can affect an upgrade: the Argon removal and a Python floor of 3.11.5. See the migration notes below.

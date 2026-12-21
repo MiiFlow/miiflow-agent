@@ -5,7 +5,8 @@ from typing import Dict, Optional
 from .base import ModelConfig, ParameterConfig, ParameterType
 
 # EFFECTIVE COST, NOT JUST PER-TOKEN COST: Claude Opus 4.7 and later — that is
-# Opus 4.7 / 4.8 / 5 / 5.5, Sonnet 5 and 5.5, Haiku 5.5, Fable 5 and Fable 5.1 —
+# Opus 4.7 / 4.8 / 5 / 5.5 / 5.6, Sonnet 5 / 5.5 / 5.6, Haiku 5.5, and the
+# Fable line (5, 5.1, 5.2) —
 # use a newer tokenizer that emits roughly 30% MORE tokens for the same text
 # than the one Opus 4.6, Sonnet 4.6 and Haiku 4.5 use. The prices below are the
 # published per-token rates and are correct as written, but a like-for-like
@@ -23,7 +24,9 @@ from .base import ModelConfig, ParameterConfig, ParameterType
 # CACHE READS ARE NO LONGER A FLAT 10% OF INPUT, and the exceptions are not
 # derivable from the model's tier. Anthropic's pricing page now states three
 # tiers: 0.025x on Fable 5.2 / Mythos 5.2 / Fable 5.1 / Mythos 5.1, 0.05x on
-# Opus 5.5 AND Sonnet 5.5, and 0.1x everywhere else. The cheapest tier grew by
+# Opus 5.6, Opus 5.5, Sonnet 5.6 AND Sonnet 5.5, and 0.1x everywhere else. The
+# 0.05x tier doubled on December 21, 2026 when Opus 5.6 and Sonnet 5.6 shipped
+# at their predecessors' rates on every column, cache reads included. The cheapest tier grew by
 # two on November 9, 2026 when the 5.2 pair shipped into it; note that 0.025x
 # of Fable 5.2's lower $8 input is $0.20, so it undercuts Fable 5.1's $0.25
 # in absolute terms as well as matching it as a ratio. Sonnet 5.5 joined the 0.05x tier on October 7,
@@ -498,6 +501,128 @@ from .base import ModelConfig, ParameterConfig, ParameterType
 # out of reach. Do not present a cross-provider price comparison drawn from all
 # three as equally evidenced.
 
+# THE DECEMBER 21, 2026 (SECOND) AUDIT ADDED TWO MODELS, and it is the first
+# time this file has been changed twice on one date: the audit recorded
+# directly above ran earlier the same day, corrected two stale recency claims,
+# found no new model — and then CLAUDE OPUS 5.6 AND CLAUDE SONNET 5.6 SHIPPED
+# ON DECEMBER 21, 2026, hours later. Both are catalogued below, Opus 5.6 ahead
+# of Opus 5.5 and Sonnet 5.6 ahead of Sonnet 5.5, for the substring-ordering
+# reason the dict's own comment gives. All three first-party pages plus both
+# model pages and both what's-new pages were read on platform.claude.com.
+#
+# THE RUMOUR THE EARLIER AUDIT TOLD ITS SUCCESSOR TO DO NOTHING WITH WAS REAL,
+# and that instruction was still the right one. That note recorded a December
+# 18, 2026 report that Anthropic's NEXT OPUS would decline some AI-pretraining
+# research, observed that third parties had guessed the name "Opus 5.6", and
+# said it carried no id, no date and no rate card and must not be
+# pre-catalogued. Three days later the model shipped, the guessed name was
+# right, AND the substance checked out — the what's-new page states Opus 5.6
+# declines more `frontier_llm` requests than Opus 5.5, pretraining research
+# named explicitly. The lesson is NOT that the rumour should have been acted
+# on: a pre-catalogued entry would have had to invent the id, the prices, the
+# effort default and the retention requirement, and the thing that made this
+# release costly to get wrong is precisely the parameter contract no rumour
+# carried. Wait for the page; it arrives.
+#
+# THE RELEASE IS UNUSUAL IN THE ONE WAY THAT MATTERS TO A COST MODEL: NEITHER
+# MODEL MOVED A PRICE. Opus 5.6 bills exactly as Opus 5.5 does on all five
+# columns ($4/$20, cache reads $0.20, writes $5/$8) and Sonnet 5.6 exactly as
+# Sonnet 5.5 ($2/$10, $0.10, $2.50/$4). Every previous generation step in this
+# file changed at least one number — Fable 5.1 to 5.2 cut all four, Opus 5 to
+# 5.5 cut input and output, Sonnet 5.5's cache reads halved mid-life — so an
+# audit that diffs rate tables alone would see this release as a no-op. It is
+# not: the 0.05x cache-read tier DOUBLED in membership (now Opus 5.6, Opus 5.5,
+# Sonnet 5.6, Sonnet 5.5), the recommended default moved from Opus 5.5 to Opus
+# 5.6, and the parameter contract changed under Sonnet in a way that breaks
+# working code. Read the next paragraph before swapping any Sonnet id.
+#
+# THE ONE CHANGE MOST LIKELY TO BREAK A CALLER, and it is not visible in any
+# ModelConfig field: SONNET 5.6 CANNOT TURN THINKING OFF. Sonnet 5.5 is the
+# only model in this catalog whose off switch is a RENAMED one
+# — `thinking: {"type": "between_tools"}`, which is why
+# `_THINKING_OFF_VIA_BETWEEN_TOOLS` exists as a set of exactly one. Sonnet 5.6
+# returns a 400 on it ("thinking.type.between_tools is not supported for this
+# model"), as it does on `disabled` and `budget_tokens`, so Sonnet 5.6 is in
+# `_THINKING_ON_BY_DEFAULT_LOCKED` WITH THE FABLE LINE AND THE OPUS 5.5-CLASS
+# MODELS, not beside its own predecessor. Anyone reading the catalog by family
+# resemblance would have put it in the wrong set and told callers to send a
+# parameter the model refuses; the note on that set now says so in place.
+#   * A SECOND, SILENT HALF OF THE SAME CHANGE: after moving such a route to
+#     adaptive thinking at `low` effort, a Sonnet 5.6 response can START with
+#     `thinking` blocks, and thinking counts toward `max_tokens`. That breaks
+#     thinking-off code with NO API error — a 200 with no text — which is the
+#     same failure mode `thinking_disable_param`'s docstring warns about from
+#     the other direction.
+#   * AND THE EFFORT DEFAULT MOVED THE OTHER WAY FROM LAST TIME: Sonnet 5.5
+#     defaults to `high`, Sonnet 5.6 to `medium`. Sonnet 5 to 5.5 held the
+#     default steady; this step LOWERS it, so a request that omits `effort`
+#     thinks less after the swap. `medium` is now the catalog norm (Opus 5.6,
+#     Sonnet 5.6, Opus 5.5, Haiku 5.5), leaving Sonnet 5.5 and the Fable line
+#     the only models here still defaulting to `high`.
+#
+# OPUS 5.6 BRINGS THE ZERO-DATA-RETENTION CONSTRAINT INTO THE OPUS LINE. Until
+# today Fable 5.2 was the only model here that required 30-day retention, and
+# the Fable 5.1 entry is kept partly so ZDR-contracted organizations have a top
+# tier at all. The same now applies one tier down: Opus 5.6 requires 30-day
+# retention unless the organization is eligible (400 on the Claude API, 403 on
+# Google-managed Google Cloud until data sharing is on), so OPUS 5.5 IS NOW
+# LOAD-BEARING FOR THE SAME REASON FABLE 5.1 IS and its entry says so. Sonnet
+# 5.6 carries NO such requirement, so a ZDR org's reachable ceiling is Sonnet
+# 5.6, not Opus 5.6 — a shape no previous release produced, and one ModelConfig
+# still has no field for.
+#
+# THREE MORE BREAKING CHANGES COMMON TO BOTH MODELS, recorded here once rather
+# than argued in both descriptions: structured outputs and strict tool use can
+# end with `stop_reason: "schema_enforcement_failed"` instead of matching the
+# schema (an ERROR rather than a 200 on Bedrock), so check the stop reason
+# before parsing and run no tool call from such a response; most keywords
+# outside JSON Schema, `nullable` among them, are a 400; and the
+# `output-300k-2026-03-24` batch header has NO EFFECT on either model, so a
+# batch request over the standard output cap errors where it worked on the 5.5
+# pair. Against that, the strict-tool limit rises from 20 to 256 on both, and
+# both bind thinking blocks to the model, the conversation AND the account with
+# the history-editing check returning a 400 by default.
+#
+# NOTHING ELSE MOVED. The other thirteen entries were re-checked against all
+# five columns of the pricing table and all thirteen still match, including the
+# 0.025x cache-read ratio on the Fable 5.x pair, Haiku 5.5's two prompt-length
+# tiers and Sonnet 5's footnote still calling $2/$10 the standard price. No
+# context window, output cap or capability flag changed; the current four are
+# now Fable 5.2, Opus 5.6, Sonnet 5.6 and Haiku 5.5, all 1M context / 128K max
+# output, and the two new models carry the newest reliable knowledge cutoff in
+# the file (Oct 2026, against Jun 2026 for Fable 5.2 and Haiku 5.5). THE
+# DEPRECATION HISTORY'S MOST RECENT ENTRY IS STILL 2026-11-23 (Opus 4.5,
+# retiring January 22, 2027, not carried here) — a new model shipping is not a
+# deprecation event, and NOTHING WAS REMOVED: every model this catalog carries
+# is still listed Active, Haiku 4.5 included, now SIXTY-SEVEN days past its own
+# October 15, 2026 floor with no deprecation date and no retirement date. Opus
+# 5.5 and Sonnet 5.5 were NOT removed and must not be: both are listed Active
+# with September 2027 floors, both are the server-side refusal fallback for
+# their successor, and each is still the only model that can do something its
+# successor cannot (ZDR for Opus 5.5, thinking-off for Sonnet 5.5).
+#
+# THE CODEBASE STILL PINS THE 5.5 PAIR AND THIS AUDIT DID NOT REPOINT IT.
+# `server/assistant/configs/` names `claude-sonnet-5.5` and `claude-opus-5.5`
+# across the specialist roster, `PLATFORM_AGENT_LLM_MODEL` and
+# `GEO_CLAUDE_MODEL`. Those references are to ACTIVE, non-deprecated models and
+# are therefore not broken, so nothing here is a dangling reference to fix.
+# Moving the production agents to 5.6 is a separate change with real behavioural
+# risk — the effort default drops a level, Sonnet 5.6 refuses the thinking-off
+# path and responses can open with thinking blocks — and it belongs behind
+# evals and the `migrate_system_agent_models` command, not inside a catalog
+# refresh on release day.
+#
+# SOURCING, DECEMBER 21, 2026 (SECOND RUN): unchanged, twelfth consecutive
+# first-party audit. platform.claude.com readable; every openai.com host and
+# every Google host (ai.google.dev, aistudio.google.com) still fail to resolve,
+# so the OpenAI and Google catalogs remain carried on search-result
+# corroboration while every number in this file was read off the vendor's page.
+# Both were re-checked this run against search and NEITHER NEEDED A CHANGE:
+# gpt-6.3-astra (December 11, 2026) is still OpenAI's newest at $8/$40, and
+# Gemini Helium (December 18, 2026) is already catalogued in google.py. The
+# nearest API date in any of the three files is still January 1, 2027, eleven
+# days out, where google.py's 3.8 Flash and 3.6 Flash double.
+
 ANTHROPIC_MODELS: Dict[str, ModelConfig] = {
     # Ordered newest-first on purpose: `_resolve_model_name`'s third tier is a
     # SUBSTRING match, and "claude-fable-5" is a substring of every Fable 5.1
@@ -526,16 +651,20 @@ ANTHROPIC_MODELS: Dict[str, ModelConfig] = {
     # the fix would be anchoring the third tier rather than shuffling the dict.
     # Recorded here so a future audit reads this as a known trade-off rather
     # than rediscovering it as a mispricing. The same collision exists one tier down:
-    # "claude-opus-5" is a substring of every Opus 5.5 identifier, so Opus 5.5
-    # is listed above Opus 5, and "claude-sonnet-5" is a substring of every
-    # Sonnet 5.5 identifier, so Sonnet 5.5 is listed above Sonnet 5. Getting
+    # "claude-opus-5" is a substring of every Opus 5.5 AND Opus 5.6 identifier,
+    # so both are listed above Opus 5, and "claude-sonnet-5" is a substring of
+    # every Sonnet 5.5 and Sonnet 5.6 identifier, so both are listed above
+    # Sonnet 5. The December 21, 2026 pair does NOT collide with the 5.5 pair —
+    # "claude-opus-5-5" is not a substring of "claude-opus-5-6" — so only their
+    # position relative to the plain `-5` ids matters, exactly as with the
+    # Fable pair above. Getting
     # that order wrong is not cosmetic — it bills the newer model at the older
     # one's rates and tells callers thinking can be disabled with
     # `{"type": "disabled"}` on a model that 400s on it.
     "claude-fable-5.2": ModelConfig(
         model_identifier="claude-fable-5-2",
         name="claude-fable-5.2",
-        description="Anthropic's newest and most capable widely released model (released November 9, 2026), for demanding reasoning and long-horizon agentic work: agent sessions that run for hours, multistep deep research, and analysis carried through to a finished document, spreadsheet or deck. It supersedes Fable 5.1 and is CHEAPER ON ALL FOUR COLUMNS, which is unusual for a top-tier release: $8/$40 against $10/$50, cache reads $0.20 against $0.25, 5-minute cache writes $10 against $12.50, 1-hour writes $16 against $20 — and Anthropic measures output up to 30% faster. Cache reads are 2.5% of input, the cheapest tier here, shared with Fable 5.1 and the Mythos twins; Opus 5.5 and Sonnet 5.5 read at 5% and the rest of the line at 10%. Always-on adaptive thinking that CANNOT be disabled (default effort high), structured outputs, 1M context window, 128K max output, Jun 2026 cutoff. Forced tool use (`tool_choice` of `any` or `tool`) returns a 400, so structured output must go through the native path, never the forced-`json_tool` fallback. Omit `temperature`, `top_p` and `top_k`. Fast mode runs at $16/$80 and is first-party plus both Google Cloud routes and Microsoft Foundry — a wider launch footprint than Opus 5.5 got. ONE DEPLOYMENT CONSTRAINT NO OTHER MODEL HERE HAS: it requires 30-day data retention and is NOT available under zero data retention unless Anthropic expressly authorizes it, so a ZDR-contracted org cannot call it at all and must stay on Fable 5.1. Claude Mythos 5.2 shares its specifications and pricing exactly ($8/$40, cache reads $0.20, 5-minute writes $10, 1-hour writes $16, fast mode $16/$80) but is limited-availability — organizations verified through an Anthropic verification programme such as Cyber Verification — so it is deliberately not catalogued and Fable 5.2 is the top tier reachable with a standard API key. Both were confirmed Active with a November 9, 2027 retirement floor on the deprecations table read November 23, 2026. Retirement not sooner than November 9, 2027.",
+        description="Anthropic's most capable widely released model (released November 9, 2026) but NO LONGER ITS NEWEST — Opus 5.6 and Sonnet 5.6 shipped December 21, 2026, and Anthropic's models overview now says to start on Opus 5.6 and reach for this model when evals on Opus 5.6 at higher effort still fall short. For demanding reasoning and long-horizon agentic work: agent sessions that run for hours, multistep deep research, and analysis carried through to a finished document, spreadsheet or deck. It supersedes Fable 5.1 and is CHEAPER ON ALL FOUR COLUMNS, which is unusual for a top-tier release: $8/$40 against $10/$50, cache reads $0.20 against $0.25, 5-minute cache writes $10 against $12.50, 1-hour writes $16 against $20 — and Anthropic measures output up to 30% faster. Cache reads are 2.5% of input, the cheapest tier here, shared with Fable 5.1 and the Mythos twins; the Opus 5.6 / 5.5 and Sonnet 5.6 / 5.5 quartet reads at 5% and the rest of the line at 10%. Always-on adaptive thinking that CANNOT be disabled (default effort high — the only current model that does not default to medium), structured outputs, 1M context window, 128K max output, Jun 2026 cutoff. Forced tool use (`tool_choice` of `any` or `tool`) returns a 400, so structured output must go through the native path, never the forced-`json_tool` fallback. Omit `temperature`, `top_p` and `top_k`. Fast mode runs at $16/$80 and is first-party plus both Google Cloud routes and Microsoft Foundry — a wider launch footprint than Opus 5.5 got. A DEPLOYMENT CONSTRAINT IT NOW SHARES WITH CLAUDE OPUS 5.6 AND NO OTHER MODEL HERE: it requires 30-day data retention and is NOT available under zero data retention unless Anthropic expressly authorizes it, so a ZDR-contracted org cannot call it at all and must stay on Fable 5.1 — and, since December 21, 2026, cannot reach Opus 5.6 either, leaving Sonnet 5.6 the newest model such an org can call. Claude Mythos 5.2 shares its specifications and pricing exactly ($8/$40, cache reads $0.20, 5-minute writes $10, 1-hour writes $16, fast mode $16/$80) but is limited-availability — organizations verified through an Anthropic verification programme such as Cyber Verification — so it is deliberately not catalogued and Fable 5.2 is the top tier reachable with a standard API key. Both were confirmed Active with a November 9, 2027 retirement floor on the deprecations table read November 23, 2026. Retirement not sooner than November 9, 2027.",
         support_images=True,
         support_files=True,
         support_streaming=True,
@@ -557,7 +686,7 @@ ANTHROPIC_MODELS: Dict[str, ModelConfig] = {
     "claude-fable-5.1": ModelConfig(
         model_identifier="claude-fable-5-1",
         name="claude-fable-5.1",
-        description="Legacy — succeeded by Claude Fable 5.2 (November 9, 2026), which is both stronger and cheaper on every column ($8/$40 against the $10/$50 below, cache reads $0.20 against $0.25, cache writes $10 against $12.50), so new work belongs there and this is kept for pinned workloads only. Released September 1, 2026 for demanding reasoning, long-horizon agentic coding, multistep research, and document/spreadsheet/slide work. IT IS STILL THE RIGHT TARGET FOR ONE THING FABLE 5.2 CANNOT DO: run under zero data retention. Fable 5.2 requires 30-day retention unless Anthropic expressly authorizes otherwise, so a ZDR-contracted organization has to stay here — that, not capability or price, is the reason this entry is not merely historical. Cache reads are 2.5% of input ($0.25 vs Fable 5's $1.00), a tier it shares with Fable 5.2 and the Mythos twins; Opus 5.5 and Sonnet 5.5 read at 5% and the rest of the line at 10%. Always-on adaptive thinking (default effort high), structured outputs, 1M context window. Forced tool use is NOT supported: it returns an error, so structured output must go through the native path, never the forced-`json_tool` fallback. Claude Mythos 5.1 shares its specifications and pricing ($10/$50, cache reads $0.25) but is limited-availability — reachable only by organizations verified through an Anthropic verification programme such as Cyber Verification — so it is deliberately not catalogued here, for the same reason as Mythos 5, Mythos 5.2 and the gated OpenAI and Google models: it would fail for every key this catalog serves. Retirement not sooner than September 1, 2027.",
+        description="Legacy — succeeded by Claude Fable 5.2 (November 9, 2026), which is both stronger and cheaper on every column ($8/$40 against the $10/$50 below, cache reads $0.20 against $0.25, cache writes $10 against $12.50), so new work belongs there and this is kept for pinned workloads only. Released September 1, 2026 for demanding reasoning, long-horizon agentic coding, multistep research, and document/spreadsheet/slide work. IT IS STILL THE RIGHT TARGET FOR ONE THING FABLE 5.2 CANNOT DO: run under zero data retention. Fable 5.2 requires 30-day retention unless Anthropic expressly authorizes otherwise, so a ZDR-contracted organization has to stay here — that, not capability or price, is the reason this entry is not merely historical. Cache reads are 2.5% of input ($0.25 vs Fable 5's $1.00), a tier it shares with Fable 5.2 and the Mythos twins; the Opus 5.6 / 5.5 and Sonnet 5.6 / 5.5 quartet reads at 5% and the rest of the line at 10%. Always-on adaptive thinking (default effort high), structured outputs, 1M context window. Forced tool use is NOT supported: it returns an error, so structured output must go through the native path, never the forced-`json_tool` fallback. Claude Mythos 5.1 shares its specifications and pricing ($10/$50, cache reads $0.25) but is limited-availability — reachable only by organizations verified through an Anthropic verification programme such as Cyber Verification — so it is deliberately not catalogued here, for the same reason as Mythos 5, Mythos 5.2 and the gated OpenAI and Google models: it would fail for every key this catalog serves. Retirement not sooner than September 1, 2027.",
         support_images=True,
         support_files=True,
         support_streaming=True,
@@ -596,10 +725,10 @@ ANTHROPIC_MODELS: Dict[str, ModelConfig] = {
         cache_read_cost_hint=1.0,  # 0.1x input
         cache_write_cost_hint=12.5,  # 1.25x input (5-min TTL)
     ),
-    "claude-opus-5.5": ModelConfig(
-        model_identifier="claude-opus-5-5",
-        name="claude-opus-5.5",
-        description="Anthropic's newest Opus (released September 22, 2026) and the recommended default for most workloads, built for long-running agentic coding and knowledge work. Undercuts Opus 5 on price ($4/$20 vs $5/$25) while beating it, and reads cached tokens at 5% of input ($0.20 vs $0.50 per 1M). Sonnet 5.5 joined it at 5% when Anthropic cut that model's cache reads on October 7, 2026, so the 5% tier is now Opus 5.5 and Sonnet 5.5; the rest of the line reads at 10% — Fable 5 included, since only the Fable and Mythos 5.1 and 5.2 pairs are cheaper at 2.5%. Note that Fable 5.2's reads land at the SAME $0.20 per 1M as this model even though its input costs twice as much ($8 against $4): a lower ratio on a higher base, so neither model's cache reads are cheaper than the other's in absolute terms. Always-on adaptive thinking that CANNOT be disabled: `thinking: {\"type\": \"disabled\"}` is a 400 at every effort level, unlike Opus 5 where it is rejected only at xhigh/max. Default effort is `medium`, not `high` — a request that omits `effort` runs one level lower than it did on Opus 5. Forced tool use is NOT supported (it returns an error), so structured output must go through the native path, never the forced-`json_tool` fallback. All five effort levels, structured outputs, 1M context window, 128K max output. Fast mode runs at $8/$40. The first of the Claude 5.5 family, which is now complete and catalogued in full here: Sonnet 5.5 shipped September 28, 2026 and Haiku 5.5 on October 7, 2026. Note the effort default still differs from Sonnet 5.5, which defaults to high; Haiku 5.5 shares this model's `medium` default. Retirement not sooner than September 22, 2027.",
+    "claude-opus-5.6": ModelConfig(
+        model_identifier="claude-opus-5-6",
+        name="claude-opus-5.6",
+        description="Anthropic's newest Opus (released December 21, 2026) and the model its models overview now names as the one to start with for most workloads, built for long-running agentic coding and knowledge work: multihour autonomous coding agents, large-scale refactoring, complex systems engineering, vision-heavy workflows and computer use. It succeeds Opus 5.5 AT IDENTICAL PRICES ON ALL FIVE COLUMNS — $4/$20, cache reads $0.20 (0.05x input), 5-minute cache writes $5, 1-hour writes $8 — so unlike the Fable 5.1-to-5.2 step this is a capability upgrade at no per-token cost. What can still raise cost per task is behavioural, not a rate: with search or document tools it reads MORE than Opus 5.5, sometimes more than the task needs. Reliable knowledge cutoff is Oct 2026, four months later than Fable 5.2 and Haiku 5.5 (Jun 2026) and the newest in this catalog, shared only with Sonnet 5.6. Always-on adaptive thinking that CANNOT be turned off by any spelling: `thinking: {\"type\": \"disabled\"}`, `{\"type\": \"between_tools\"}` and manual `budget_tokens` are each a 400 at every effort level. Default effort `medium`, all five levels, but RECALIBRATED — a level does not buy the same amount of thinking it did on Opus 5.5, so an effort sweep does not carry over. Forced tool use (`tool_choice` of `any` or `tool`) returns a 400, so structured output must go through the native path, never the forced-`json_tool` fallback. Omit `temperature`, `top_p` and `top_k`. 1M context window, 128K max output. ONE DEPLOYMENT CONSTRAINT IT SHARES WITH FABLE 5.2 AND NO OTHER OPUS: it requires 30-day data retention and is NOT available under zero data retention unless the organization is eligible — a non-conforming request is a 400 on the Claude API and a 403 on Google-managed Google Cloud until data sharing is on — so a ZDR-contracted org cannot call it and must stay on Opus 5.5. That, not price or capability, is why the Opus 5.5 entry below is not merely historical. THREE BREAKING CHANGES FROM OPUS 5.5 THAT NO FIELD HERE CAN HOLD: structured outputs and strict tool use can now end with `stop_reason: \"schema_enforcement_failed\"` instead of matching the schema, so check the stop reason before parsing and run no tool call from such a response (Bedrock returns an error instead); most keywords outside JSON Schema, `nullable` among them, are a 400; and the `output-300k-2026-03-24` batch header has NO EFFECT here, so a batch request over the standard output cap errors where it succeeded on Opus 5.5. The strict-tool limit rises from 20 to 256. Thinking blocks are bound to the model, the conversation AND the account, and the history-editing check returns a 400 by default, so keep histories append-only and replay each conversation through the account that produced it; no earlier model reads its blocks, though it reads those from Sonnet 5.6, Fable 5.2, Mythos 5.2 and Opus 5.5. Fast mode is priced at $8/$40 but is NOT available everywhere — the pricing page attaches those rates to Claude Models on Google Cloud (Anthropic managed), and `speed: \"fast\"` returns an error wherever it is unavailable, so check availability before sending it. Retirement not sooner than December 21, 2027.",
         support_images=True,
         support_files=True,
         support_streaming=True,
@@ -615,7 +744,29 @@ ANTHROPIC_MODELS: Dict[str, ModelConfig] = {
         supports_temperature=False,
         input_cost_hint=4.0,
         output_cost_hint=20.0,
-        cache_read_cost_hint=0.20,  # 0.05x input — the Opus 5.5 rate
+        cache_read_cost_hint=0.20,  # 0.05x input — same as Opus 5.5
+        cache_write_cost_hint=5.0,  # 1.25x input (5-min TTL); $8 at 1h
+    ),
+    "claude-opus-5.5": ModelConfig(
+        model_identifier="claude-opus-5-5",
+        name="claude-opus-5.5",
+        description="Legacy — succeeded by Claude Opus 5.6 (December 21, 2026), which is stronger AT IDENTICAL PRICES on all five columns ($4/$20, cache reads $0.20, cache writes $5/$8), so new work belongs there. IT IS STILL THE RIGHT TARGET FOR ONE THING OPUS 5.6 CANNOT DO: run under zero data retention. Opus 5.6 requires 30-day retention unless the organization is eligible, so a ZDR-contracted org has to stay here — that, not capability or price, is why this entry is not merely historical. It is also the model Opus 5.6 falls back to on a refusal. Released September 22, 2026 and built for long-running agentic coding and knowledge work. Undercuts Opus 5 on price ($4/$20 vs $5/$25) while beating it, and reads cached tokens at 5% of input ($0.20 vs $0.50 per 1M). Sonnet 5.5 joined it at 5% when Anthropic cut that model's cache reads on October 7, 2026, and the December 21, 2026 pair inherited the same rates, so the 5% tier is now Opus 5.6, Opus 5.5, Sonnet 5.6 and Sonnet 5.5; the rest of the line reads at 10% — Fable 5 included, since only the Fable and Mythos 5.1 and 5.2 pairs are cheaper at 2.5%. Note that Fable 5.2's reads land at the SAME $0.20 per 1M as this model even though its input costs twice as much ($8 against $4): a lower ratio on a higher base, so neither model's cache reads are cheaper than the other's in absolute terms. Always-on adaptive thinking that CANNOT be disabled: `thinking: {\"type\": \"disabled\"}` is a 400 at every effort level, unlike Opus 5 where it is rejected only at xhigh/max. Default effort is `medium`, not `high` — a request that omits `effort` runs one level lower than it did on Opus 5. Forced tool use is NOT supported (it returns an error), so structured output must go through the native path, never the forced-`json_tool` fallback. All five effort levels, structured outputs, 1M context window, 128K max output. Fast mode runs at $8/$40. The first of the Claude 5.5 family, which is complete and catalogued in full here: Sonnet 5.5 shipped September 28, 2026 and Haiku 5.5 on October 7, 2026. Its `medium` effort default, unusual when it shipped, is now the catalog norm: Haiku 5.5, Opus 5.6 and Sonnet 5.6 all default to medium, leaving Sonnet 5.5 and the Fable line the only models here that still default to high. Retirement not sooner than September 22, 2027.",
+        support_images=True,
+        support_files=True,
+        support_streaming=True,
+        supports_json_mode=True,
+        supports_tool_call=True,
+        # Must stay True: the tool-based JSON fallback in AnthropicClient forces
+        # `tool_choice`, which this model rejects outright.
+        supports_structured_outputs=True,
+        reasoning=True,
+        maximum_context_tokens=1000000,
+        maximum_output_tokens=128000,
+        token_param_name="max_tokens",
+        supports_temperature=False,
+        input_cost_hint=4.0,
+        output_cost_hint=20.0,
+        cache_read_cost_hint=0.20,  # 0.05x input — the Opus 5.6 / 5.5 rate
         cache_write_cost_hint=5.0,  # 1.25x input (5-min TTL); $8 at 1h
     ),
     "claude-opus-5": ModelConfig(
@@ -698,10 +849,10 @@ ANTHROPIC_MODELS: Dict[str, ModelConfig] = {
         cache_read_cost_hint=0.5,  # 0.1x input
         cache_write_cost_hint=6.25,  # 1.25x input (5-min TTL)
     ),
-    "claude-sonnet-5.5": ModelConfig(
-        model_identifier="claude-sonnet-5-5",
-        name="claude-sonnet-5.5",
-        description="Anthropic's current Sonnet (released September 28, 2026) and the best combination of speed and intelligence, succeeding Sonnet 5 at the same base rates ($2/$10, cache writes $2.50) and now UNDER it on cache reads: Anthropic cut this model's cache reads from $0.20 to $0.10 per 1M on October 7, 2026 — 0.05x input — a tier it shares only with Opus 5.5, where Sonnet 5 and every other model here reads at 0.1x and only the Fable line (5.1 and 5.2, with their Mythos twins) is cheaper at 0.025x. It is no longer Anthropic's newest model: Haiku 5.5 shipped October 7, 2026 and Claude Fable 5.2 on November 9, 2026, which is the current newest. Anthropic measures output more than 30% faster and up to 30% lower cost per task than Sonnet 5, from the speed and from fewer tool calls; strongest on well-scoped everyday work, bug fixes, and polished documents, slides and spreadsheets. Same tokenizer as Sonnet 5, so identical text bills the same token count. Adaptive thinking on by default, DEFAULT EFFORT high (Opus 5.5 defaults to medium), all five effort levels, 1M context window, 128K max output. Three parameter changes from Sonnet 5, each a 400: `thinking: {\"type\": \"disabled\"}` is rejected and replaced by `thinking: {\"type\": \"between_tools\"}`, which is accepted ONLY at low/medium/high effort and takes no other field; manual `budget_tokens` thinking is rejected; and forced tool use (`tool_choice` of `any` or `tool`) is rejected, so structured output must go through the native path rather than the forced-`json_tool` fallback. Effort levels are recalibrated — an effort sweep carried over from Sonnet 5 does not produce the same amount of thinking. Prompt caching needs only a 512-token prefix here, against 1,024 on Sonnet 5. Its thinking blocks are bound to the model, the conversation and the account, so keep histories append-only. On Amazon Bedrock, structured outputs (including strict tool use) are NOT available for this model. Retirement not sooner than September 28, 2027.",
+    "claude-sonnet-5.6": ModelConfig(
+        model_identifier="claude-sonnet-5-6",
+        name="claude-sonnet-5.6",
+        description="Anthropic's current Sonnet (released December 21, 2026) and the best combination of speed and intelligence, for well-scoped coding, agent and enterprise workloads: bug fixes, targeted code generation, data analysis, content creation, visual understanding and agentic tool use. It succeeds Sonnet 5.5 AT IDENTICAL PRICES ON ALL FIVE COLUMNS — $2/$10, cache reads $0.10 (0.05x input), 5-minute cache writes $2.50, 1-hour writes $4 — so this is a capability upgrade at no per-token cost. Reliable knowledge cutoff is Oct 2026, the newest in this catalog alongside Opus 5.6 and four months later than Fable 5.2 and Haiku 5.5. Comparative latency is \"Fast\", behind only Haiku 5.5. THE BREAKING CHANGE MOST LIKELY TO BITE AN EXISTING SONNET 5.5 CALLER: thinking can no longer be turned off at all. Sonnet 5.5's replacement switch `thinking: {\"type\": \"between_tools\"}` now returns a 400 (\"thinking.type.between_tools is not supported for this model\"), as do `{\"type\": \"disabled\"}` and manual `budget_tokens`, so a route that depends on one has to move to adaptive thinking at `low` effort rather than swap the id. Sonnet 5.5 is the only model here that ever used the `between_tools` spelling, and with this release it becomes the newest model in the catalog with ANY thinking-off path — the three older ones that still take plain `{\"type\": \"disabled\"}` are Opus 5, Sonnet 5 and, among the current four, Haiku 5.5 (at effort <= high). A SECOND, SILENT CONSEQUENCE OF THAT with no API error: a response can now START with `thinking` blocks and thinking counts toward `max_tokens`, so code written against a thinking-off Sonnet 5.5 can break while every request still returns 200. DEFAULT EFFORT IS `medium`, NOT `high` — the opposite direction from the Sonnet 5 to 5.5 step, so a request that omits `effort` runs one level LOWER than it did on Sonnet 5.5 and must set it explicitly to hold the old behaviour; all five levels, recalibrated. Forced tool use (`tool_choice` of `any` or `tool`) returns a 400, as on Sonnet 5.5, so structured output must go through the native path, never the forced-`json_tool` fallback. Omit `temperature`, `top_p` and `top_k`. 1M context window, 128K max output. Four further breaking changes from Sonnet 5.5: structured outputs and strict tool use can end with `stop_reason: \"schema_enforcement_failed\"` instead of matching the schema, so check the stop reason before parsing (Bedrock errors instead); most keywords outside JSON Schema such as `nullable` are a 400; the `output-300k-2026-03-24` batch header has NO EFFECT, so an over-cap batch request errors; and with the beta advisor tool, naming Claude Sonnet 5.5 as the advisor is now a 400. The strict-tool limit rises from 20 to 256. Thinking blocks are bound to the model, the conversation and the account and the history-editing check is a 400 by default, so keep histories append-only; its blocks carry over only to Opus 5.6, and it reads blocks from Opus 5.5, Opus 5 and Sonnet 5.5. Unlike Opus 5.6 it carries NO data-retention requirement, so a ZDR-contracted organization can call this model but not that one. No fast mode: the pricing page's fast-mode table lists Fable 5.2, Mythos 5.2, Opus 5.6, Opus 5.5 and Opus 5 only. Retirement not sooner than December 21, 2027.",
         support_images=True,
         support_files=True,
         support_streaming=True,
@@ -717,7 +868,30 @@ ANTHROPIC_MODELS: Dict[str, ModelConfig] = {
         supports_temperature=False,
         input_cost_hint=2.0,
         output_cost_hint=10.0,
-        # 0.05x input, NOT the 0.1x every other non-Fable model charges:
+        cache_read_cost_hint=0.1,  # 0.05x input — same as Sonnet 5.5
+        cache_write_cost_hint=2.5,  # 1.25x input (5-min TTL); $4 at 1h
+    ),
+    "claude-sonnet-5.5": ModelConfig(
+        model_identifier="claude-sonnet-5-5",
+        name="claude-sonnet-5.5",
+        description="Legacy — succeeded by Claude Sonnet 5.6 (December 21, 2026), which is stronger AT IDENTICAL PRICES on all five columns ($2/$10, cache reads $0.10, cache writes $2.50/$4), so new work belongs there. IT IS STILL THE ONLY SONNET THAT CAN TURN THINKING OFF: `thinking: {\"type\": \"between_tools\"}` works here and is a 400 on Sonnet 5.6, which rejects every thinking-off spelling, so a Sonnet-tier route that needs thinking off stays here rather than swapping the id. It is not the only model in the catalog that can — Opus 5, Sonnet 5 and Haiku 5.5 still take plain `{\"type\": \"disabled\"}` at effort <= high, Haiku 5.5 being the one of those that is still a current model — but it is the only one that uses this spelling and the newest with any off switch at all. It is also the model Sonnet 5.6 falls back to on a \"bio\" or \"cryptanalysis\" refusal. Released September 28, 2026, succeeding Sonnet 5 at the same base rates ($2/$10, cache writes $2.50) and now UNDER it on cache reads: Anthropic cut this model's cache reads from $0.20 to $0.10 per 1M on October 7, 2026 — 0.05x input — a tier it now shares with Opus 5.6, Opus 5.5 and Sonnet 5.6, where Sonnet 5 and every other model here reads at 0.1x and only the Fable line (5.1 and 5.2, with their Mythos twins) is cheaper at 0.025x. It is no longer Anthropic's newest model nor its current Sonnet: Haiku 5.5 shipped October 7, 2026, Claude Fable 5.2 on November 9, 2026, and Claude Opus 5.6 and Claude Sonnet 5.6 on December 21, 2026, which are the current newest. Anthropic measures output more than 30% faster and up to 30% lower cost per task than Sonnet 5, from the speed and from fewer tool calls; strongest on well-scoped everyday work, bug fixes, and polished documents, slides and spreadsheets. Same tokenizer as Sonnet 5, so identical text bills the same token count. Adaptive thinking on by default, DEFAULT EFFORT high (Opus 5.5 defaults to medium, and so do both December 21, 2026 models — so moving to Sonnet 5.6 LOWERS the default a level unless effort is set explicitly), all five effort levels, 1M context window, 128K max output. Three parameter changes from Sonnet 5, each a 400: `thinking: {\"type\": \"disabled\"}` is rejected and replaced by `thinking: {\"type\": \"between_tools\"}`, which is accepted ONLY at low/medium/high effort and takes no other field; manual `budget_tokens` thinking is rejected; and forced tool use (`tool_choice` of `any` or `tool`) is rejected, so structured output must go through the native path rather than the forced-`json_tool` fallback. Effort levels are recalibrated — an effort sweep carried over from Sonnet 5 does not produce the same amount of thinking. Prompt caching needs only a 512-token prefix here, against 1,024 on Sonnet 5. Its thinking blocks are bound to the model, the conversation and the account, so keep histories append-only. On Amazon Bedrock, structured outputs (including strict tool use) are NOT available for this model. Retirement not sooner than September 28, 2027.",
+        support_images=True,
+        support_files=True,
+        support_streaming=True,
+        supports_json_mode=True,
+        supports_tool_call=True,
+        # Must stay True: the tool-based JSON fallback in AnthropicClient forces
+        # `tool_choice`, which this model rejects outright.
+        supports_structured_outputs=True,
+        reasoning=True,
+        maximum_context_tokens=1000000,
+        maximum_output_tokens=128000,
+        token_param_name="max_tokens",
+        supports_temperature=False,
+        input_cost_hint=2.0,
+        output_cost_hint=10.0,
+        # 0.05x input, NOT the 0.1x every non-Fable model outside the
+        # Opus 5.6 / 5.5 and Sonnet 5.6 / 5.5 quartet charges:
         # Anthropic cut this from $0.20 to $0.10 on October 7, 2026, the same
         # day Haiku 5.5 shipped. Cache WRITES and the base rates did not move.
         cache_read_cost_hint=0.1,
@@ -766,7 +940,7 @@ ANTHROPIC_MODELS: Dict[str, ModelConfig] = {
     "claude-haiku-5.5": ModelConfig(
         model_identifier="claude-haiku-5-5",
         name="claude-haiku-5.5",
-        description="Anthropic's fastest model (released October 7, 2026), for high-volume, latency-sensitive work: classification, routing, extraction, and subagent tasks. It is not Anthropic's newest model — Claude Fable 5.2 shipped November 9, 2026 and is catalogued above — but it is still the fastest of the current four: Anthropic's models overview rates its comparative latency \"Fastest\", against \"Fast\" for Sonnet 5.5 and \"Moderate\" for Fable 5.2 and Opus 5.5. It replaces Haiku 4.5 on every axis at once and the jumps are large — 1M context window against 200K, 128K max output against 64K, adaptive thinking with all five effort levels against extended-thinking-only, and $0.10/$0.50 per 1M against $1/$5, a 10x headline cut. Two corrections to that 10x before costing anything on it: it uses the same newer tokenizer as Claude 4.7 and later, so the same text counts ~30% MORE tokens than on Haiku 4.5 (real saving ~7.7x, not 10x); and ITS PRICES ARE TIERED BY PROMPT LENGTH, the only model in this catalog that is. A request whose prompt exceeds 100,000 tokens pays 5x on every category — $0.50/$2.50 per 1M, cache reads $0.05, 5-minute cache writes $0.625 — and the hints below are the UNDER-100K tier, so a long-prompt workload billed off them is under-charged fivefold (see HAIKU_5_5_LONG_PROMPT_* and `prompt_length_multiplier` below, which is how finance must apply it). Prompt length counts ALL input tokens including cache reads and writes, each request is priced on its own, and crossing the line re-prices the whole request rather than the overage. Default effort is `medium`, like Opus 5.5 and unlike Sonnet 5.5's `high`. Parameter changes from Haiku 4.5, each a 400: manual `budget_tokens` thinking is rejected (use adaptive plus effort); `temperature`, `top_p` and `top_k` are rejected at any non-default value, and sending both temperature and top_p is rejected even at defaults; and assistant prefill is rejected even with thinking off. Unlike Opus 5.5, Sonnet 5.5 and the Fable line, forced tool use IS accepted — but a forced call returns no thinking block, so prefer `tool_choice: auto` with the tool named in the prompt. Structured outputs are supported on the Claude API (not on Amazon Bedrock's Messages-API endpoint, which is where Bedrock serves it). Thinking blocks are bound to the model, the conversation AND the account, so keep histories append-only and replay each conversation through the account that produced it. Two things Haiku 4.5 had that this does not: Priority Tier, and a server-side refusal fallback — it runs safety classifiers that can return `stop_reason: \"refusal\"` with nothing to fall back to, so callers must handle that stop reason. Retirement not sooner than October 7, 2027.",
+        description="Anthropic's fastest model (released October 7, 2026), for high-volume, latency-sensitive work: classification, routing, extraction, and subagent tasks. It is not Anthropic's newest model — Claude Fable 5.2 shipped November 9, 2026, and Claude Opus 5.6 and Claude Sonnet 5.6 on December 21, 2026 — but it is still the fastest of the current four, two of which — this model and Fable 5.2 — predate the December 21 pair: Anthropic's models overview rates its comparative latency \"Fastest\", against \"Fast\" for Sonnet 5.6 and \"Moderate\" for Fable 5.2 and Opus 5.6. It replaces Haiku 4.5 on every axis at once and the jumps are large — 1M context window against 200K, 128K max output against 64K, adaptive thinking with all five effort levels against extended-thinking-only, and $0.10/$0.50 per 1M against $1/$5, a 10x headline cut. Two corrections to that 10x before costing anything on it: it uses the same newer tokenizer as Claude 4.7 and later, so the same text counts ~30% MORE tokens than on Haiku 4.5 (real saving ~7.7x, not 10x); and ITS PRICES ARE TIERED BY PROMPT LENGTH, the only model in this catalog that is. A request whose prompt exceeds 100,000 tokens pays 5x on every category — $0.50/$2.50 per 1M, cache reads $0.05, 5-minute cache writes $0.625 — and the hints below are the UNDER-100K tier, so a long-prompt workload billed off them is under-charged fivefold (see HAIKU_5_5_LONG_PROMPT_* and `prompt_length_multiplier` below, which is how finance must apply it). Prompt length counts ALL input tokens including cache reads and writes, each request is priced on its own, and crossing the line re-prices the whole request rather than the overage. Default effort is `medium`, which is now the norm — Opus 5.6, Opus 5.5 and Sonnet 5.6 share it, and only Sonnet 5.5 and the Fable line still default to `high`. Parameter changes from Haiku 4.5, each a 400: manual `budget_tokens` thinking is rejected (use adaptive plus effort); `temperature`, `top_p` and `top_k` are rejected at any non-default value, and sending both temperature and top_p is rejected even at defaults; and assistant prefill is rejected even with thinking off. Unlike every other current model — Opus 5.6, Sonnet 5.6, Opus 5.5, Sonnet 5.5 and the Fable line all reject it — forced tool use IS accepted — but a forced call returns no thinking block, so prefer `tool_choice: auto` with the tool named in the prompt. Structured outputs are supported on the Claude API (not on Amazon Bedrock's Messages-API endpoint, which is where Bedrock serves it). Thinking blocks are bound to the model, the conversation AND the account, so keep histories append-only and replay each conversation through the account that produced it. Two things Haiku 4.5 had that this does not: Priority Tier, and a server-side refusal fallback — it runs safety classifiers that can return `stop_reason: \"refusal\"` with nothing to fall back to, so callers must handle that stop reason. Retirement not sooner than October 7, 2027.",
         support_images=True,
         support_files=True,
         support_streaming=True,
@@ -923,11 +1097,13 @@ ANTHROPIC_PARAMETERS: list[ParameterConfig] = [
             "claude-fable-5.2": 128000,
             "claude-fable-5.1": 128000,
             "claude-fable-5": 128000,
+            "claude-opus-5.6": 128000,
             "claude-opus-5.5": 128000,
             "claude-opus-5": 128000,
             "claude-opus-4.8": 128000,
             "claude-opus-4.7": 128000,
             "claude-opus-4.6": 128000,
+            "claude-sonnet-5.6": 128000,
             "claude-sonnet-5.5": 128000,
             "claude-sonnet-5": 128000,
             "claude-sonnet-4.6": 128000,
@@ -968,6 +1144,8 @@ def prompt_length_multiplier(model: str, prompt_tokens: Optional[int] = None) ->
 # stay out of this set and keep the parameter.
 _NO_EXTENDED_THINKING = {
     "claude-fable-5.2",
+    "claude-opus-5.6",
+    "claude-sonnet-5.6",
     "claude-fable-5.1",
     "claude-fable-5",
     "claude-opus-5.5",
@@ -1027,6 +1205,13 @@ _BETWEEN_TOOLS_REJECTED_AT_EFFORT = frozenset({"xhigh", "max"})
 # level, where Opus 5 rejects it only at xhigh/max. Fable 5.2 joined on
 # November 16, 2026 for the same reason as the rest of the Fable line: its
 # model page states adaptive thinking is always on and cannot be turned off.
+# SONNET 5.6 IS THE ONE THAT MOVED TIER, and it is the trap in this release:
+# Sonnet 5.5 sits in `_THINKING_OFF_VIA_BETWEEN_TOOLS` because it HAS an off
+# switch, just a differently spelled one. Sonnet 5.6 has none —
+# `between_tools` returns a 400 ("thinking.type.between_tools is not supported
+# for this model") exactly as `disabled` does — so it belongs here and NOT
+# beside its predecessor. Carrying it over by analogy with Sonnet 5.5 would
+# have told callers to send a parameter the model refuses.
 # EVERY new Fable or Opus 5.5-class model has to be added here by hand — the
 # set cannot be derived from ModelConfig, which has no always-on-thinking
 # field, so a model omitted from it is silently told thinking can be
@@ -1035,7 +1220,9 @@ _THINKING_ON_BY_DEFAULT_LOCKED = {
     "claude-fable-5.2",
     "claude-fable-5.1",
     "claude-fable-5",
+    "claude-opus-5.6",
     "claude-opus-5.5",
+    "claude-sonnet-5.6",
 }
 
 
@@ -1048,8 +1235,11 @@ _THINKING_ON_BY_DEFAULT_LOCKED = {
 # Haiku 4.5 and older models 400 on the parameter; Haiku 5.5 does not — it
 # takes all five levels and defaults to `medium`.
 #
-# Note the DEFAULT differs: Opus 5.5 and Haiku 5.5 default to `medium`, every
-# other model here — Sonnet 5.5 included — to `high`. A request that omits
+# Note the DEFAULT differs, and the December 21, 2026 release moved the
+# majority: Opus 5.6, Sonnet 5.6, Opus 5.5 and Haiku 5.5 default to `medium`,
+# and only Sonnet 5.5 and the Fable line still default to `high`. Sonnet 5.6
+# therefore runs a level LOWER than Sonnet 5.5 on a request that omits effort,
+# the opposite direction from the Sonnet 5 to 5.5 step. A request that omits
 # effort therefore runs one level lower on Opus 5.5 than the same request did on
 # Opus 5, and at the same level on Sonnet 5.5 as it did on Sonnet 5. Sonnet 5.5
 # has however RECALIBRATED what each level spends, so an effort sweep tuned on
@@ -1068,6 +1258,8 @@ EFFORT_LEVELS = ("low", "medium", "high", "xhigh", "max")
 # projection happens at request time (see `effort_levels`).
 _EFFORT_LEVELS_BY_MODEL: Dict[str, tuple] = {
     "claude-fable-5.2": EFFORT_LEVELS,
+    "claude-opus-5.6": EFFORT_LEVELS,
+    "claude-sonnet-5.6": EFFORT_LEVELS,
     "claude-fable-5.1": EFFORT_LEVELS,
     "claude-fable-5": EFFORT_LEVELS,
     "claude-opus-5.5": EFFORT_LEVELS,
@@ -1131,7 +1323,9 @@ def thinking_disable_param(
     to `{"type": "between_tools"}` and 400s on "disabled", so a caller that
     hard-codes either spelling is wrong on part of the catalog. Returns None
     where nothing needs sending (defaults to off), where the API would reject
-    every off switch outright (the Fable models, Opus 5.5), or where the model
+    every off switch outright (the Fable models, Opus 5.5, and BOTH December 21,
+    2026 models — Sonnet 5.6 included, which unlike Sonnet 5.5 has no
+    `between_tools` path and 400s on it), or where the model
     rejects the one it has at the effort level this request carries (Opus 5 and
     Sonnet 5.5 at `xhigh` / `max`) — hence `effort`: the answer depends on the
     whole request, not the model alone, and returning the parameter without it

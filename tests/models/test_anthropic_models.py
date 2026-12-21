@@ -184,6 +184,192 @@ class TestFable52Contract:
         assert config.token_param_name == "max_tokens"
 
 
+class TestOpus56ResolutionIsNotShadowedByItsPredecessors:
+    """`claude-opus-5` is a substring of every Opus 5.6 identifier too."""
+
+    @pytest.mark.parametrize(
+        "spelling",
+        [
+            "claude-opus-5.6",
+            "claude-opus-5-6",
+            "anthropic.claude-opus-5-6",
+            # The shape Anthropic actually publishes for Bedrock: the `global.`
+            # dynamic-routing prefix, which Fable 5.2 introduced and the
+            # December 21, 2026 pair now shares.
+            "global.anthropic.claude-opus-5-6",
+        ],
+    )
+    def test_every_spelling_resolves_to_opus_56(self, spelling):
+        assert _resolve_model_name(spelling) == "claude-opus-5.6"
+
+    def test_opus_56_is_ordered_before_opus_5(self):
+        keys = list(ANTHROPIC_MODELS)
+        assert keys.index("claude-opus-5.6") < keys.index("claude-opus-5")
+
+    def test_the_two_opus_5_x_ids_do_not_shadow_each_other(self):
+        # "claude-opus-5-5" is not a substring of "claude-opus-5-6", so unlike
+        # the `-5` collision above this pair needs no ordering between them.
+        # Asserted so a future reorder is not "fixed" by swapping them.
+        assert _resolve_model_name("claude-opus-5-5") == "claude-opus-5.5"
+        assert _resolve_model_name("claude-opus-5-6") == "claude-opus-5.6"
+
+
+class TestOpus56Contract:
+    def test_every_rate_matches_opus_55_exactly(self):
+        # THE DISTINGUISHING FACT OF THIS RELEASE, and the reason an audit that
+        # only diffs rate tables would call it a no-op: Opus 5.6 is a capability
+        # upgrade at IDENTICAL prices. Every previous generation step in this
+        # catalog moved at least one number, so the natural assumption — newer
+        # costs more, or newer costs less — is wrong in both directions here.
+        new = ANTHROPIC_MODELS["claude-opus-5.6"]
+        old = ANTHROPIC_MODELS["claude-opus-5.5"]
+        for field in (
+            "input_cost_hint",
+            "output_cost_hint",
+            "cache_read_cost_hint",
+            "cache_write_cost_hint",
+        ):
+            assert getattr(new, field) == getattr(old, field), field
+        assert (new.input_cost_hint, new.output_cost_hint) == (4.0, 20.0)
+        assert new.cache_read_cost_hint == 0.20
+
+    def test_cache_reads_are_the_five_percent_tier(self):
+        config = ANTHROPIC_MODELS["claude-opus-5.6"]
+        assert config.cache_read_cost_hint == pytest.approx(
+            config.input_cost_hint * 0.05
+        )
+
+    def test_thinking_is_on_and_cannot_be_turned_off_at_any_effort(self):
+        assert thinks_by_default("claude-opus-5.6")
+        for effort in (None, "low", "medium", "high", "xhigh", "max"):
+            assert thinking_disable_param("claude-opus-5.6", effort) is None
+
+    def test_manual_extended_thinking_is_not_offered(self):
+        # `budget_tokens` is a 400, so the UI parameter must not list it.
+        assert not supports_thinking("claude-opus-5.6")
+
+    def test_structured_outputs_stay_native(self):
+        # Forced tool use returns a 400, so the forced-`tool_choice` JSON
+        # fallback would fail every schema request rather than loosen it.
+        assert supports_structured_outputs("claude-opus-5.6")
+
+    def test_sampling_parameters_are_refused(self):
+        assert not supports_temperature("claude-opus-5.6")
+
+    def test_all_five_effort_levels_are_accepted(self):
+        assert effort_levels("claude-opus-5.6") == (
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max",
+        )
+
+    def test_window_and_output_cap(self):
+        config = ANTHROPIC_MODELS["claude-opus-5.6"]
+        assert config.maximum_context_tokens == 1_000_000
+        assert config.maximum_output_tokens == 128_000
+        assert config.token_param_name == "max_tokens"
+
+    def test_pricing_is_not_prompt_length_tiered(self):
+        # Haiku 5.5 is still the only tiered model; a 500K-token prompt here
+        # bills at the same rate as a short one.
+        assert prompt_length_multiplier("claude-opus-5.6", 500_000) == 1.0
+
+
+class TestSonnet56ResolutionIsNotShadowedByItsPredecessors:
+    """`claude-sonnet-5` is a substring of every Sonnet 5.6 identifier too."""
+
+    @pytest.mark.parametrize(
+        "spelling",
+        [
+            "claude-sonnet-5.6",
+            "claude-sonnet-5-6",
+            "anthropic.claude-sonnet-5-6",
+            "global.anthropic.claude-sonnet-5-6",
+        ],
+    )
+    def test_every_spelling_resolves_to_sonnet_56(self, spelling):
+        # Reversed, this is the worst mis-resolution in the file: a Sonnet 5.6
+        # request that lands on Sonnet 5 is handed `{"type": "disabled"}` to
+        # turn thinking off, and Sonnet 5.6 rejects EVERY off switch, so the
+        # request fails outright rather than merely costing the wrong amount.
+        assert _resolve_model_name(spelling) == "claude-sonnet-5.6"
+
+    def test_sonnet_56_is_ordered_before_sonnet_5(self):
+        keys = list(ANTHROPIC_MODELS)
+        assert keys.index("claude-sonnet-5.6") < keys.index("claude-sonnet-5")
+
+    def test_the_two_sonnet_5_x_ids_do_not_shadow_each_other(self):
+        assert _resolve_model_name("claude-sonnet-5-5") == "claude-sonnet-5.5"
+        assert _resolve_model_name("claude-sonnet-5-6") == "claude-sonnet-5.6"
+
+
+class TestSonnet56Contract:
+    def test_every_rate_matches_sonnet_55_exactly(self):
+        new = ANTHROPIC_MODELS["claude-sonnet-5.6"]
+        old = ANTHROPIC_MODELS["claude-sonnet-5.5"]
+        for field in (
+            "input_cost_hint",
+            "output_cost_hint",
+            "cache_read_cost_hint",
+            "cache_write_cost_hint",
+        ):
+            assert getattr(new, field) == getattr(old, field), field
+        assert (new.input_cost_hint, new.output_cost_hint) == (2.0, 10.0)
+        assert new.cache_read_cost_hint == 0.1
+
+    def test_cache_reads_are_the_five_percent_tier(self):
+        config = ANTHROPIC_MODELS["claude-sonnet-5.6"]
+        assert config.cache_read_cost_hint == pytest.approx(
+            config.input_cost_hint * 0.05
+        )
+
+    def test_thinking_cannot_be_turned_off_by_any_spelling(self):
+        # THE REGRESSION THIS WHOLE CLASS EXISTS FOR. Sonnet 5.5 is the only
+        # model in this catalog whose thinking-off switch is a RENAMED one —
+        # `{"type": "between_tools"}` rather than `{"type": "disabled"}`, which
+        # Opus 5, Sonnet 5 and Haiku 5.5 still take.
+        # Sonnet 5.6 400s on it ("thinking.type.between_tools is not supported
+        # for this model") exactly as it does on "disabled", so it belongs in
+        # `_THINKING_ON_BY_DEFAULT_LOCKED` with the Fable line and NOT beside
+        # its own predecessor. Anyone grouping the catalog by family would put
+        # it in `_THINKING_OFF_VIA_BETWEEN_TOOLS` and hand callers a parameter
+        # the model refuses, so assert the whole effort range, and assert that
+        # Sonnet 5.5 still DOES have the switch so the two cannot drift
+        # together.
+        assert thinks_by_default("claude-sonnet-5.6")
+        for effort in (None, "low", "medium", "high", "xhigh", "max"):
+            assert thinking_disable_param("claude-sonnet-5.6", effort) is None
+        assert thinking_disable_param("claude-sonnet-5.5", "low") == {
+            "type": "between_tools"
+        }
+
+    def test_manual_extended_thinking_is_not_offered(self):
+        assert not supports_thinking("claude-sonnet-5.6")
+
+    def test_structured_outputs_stay_native(self):
+        assert supports_structured_outputs("claude-sonnet-5.6")
+
+    def test_sampling_parameters_are_refused(self):
+        assert not supports_temperature("claude-sonnet-5.6")
+
+    def test_all_five_effort_levels_are_accepted(self):
+        assert effort_levels("claude-sonnet-5.6") == (
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max",
+        )
+
+    def test_window_and_output_cap(self):
+        config = ANTHROPIC_MODELS["claude-sonnet-5.6"]
+        assert config.maximum_context_tokens == 1_000_000
+        assert config.maximum_output_tokens == 128_000
+        assert config.token_param_name == "max_tokens"
+
+
 class TestOpus55ResolutionIsNotShadowedByItsPredecessor:
     """`claude-opus-5` is a substring of every Opus 5.5 identifier."""
 

@@ -4,7 +4,6 @@ from typing import Optional
 
 from anthropic import AsyncAnthropicBedrock
 
-from ..core.client import ModelClient
 from ..models.anthropic import supports_structured_outputs
 from .anthropic_client import AnthropicClient
 
@@ -66,24 +65,29 @@ class BedrockClient(AnthropicClient):
             aws_secret_access_key: AWS Secret Access Key
             region_name: AWS region (e.g., "us-east-1", "us-west-2")
             aws_session_token: Optional AWS session token for temporary credentials
-            **kwargs: Additional arguments passed to parent ModelClient
+            **kwargs: Additional arguments passed to AnthropicClient (``effort``,
+                ``cache_ttl``, ``conversation_cache_ttl``) and ModelClient
         """
-        ModelClient.__init__(
-            self,
-            model=model,
-            api_key=None,
-            **kwargs
-        )
-
-        self.client = AsyncAnthropicBedrock(
-            aws_access_key=aws_access_key_id,
-            aws_secret_key=aws_secret_access_key,
-            aws_region=region_name,
-            aws_session_token=aws_session_token,
-        )
-
+        # AnthropicClient.__init__ runs in full: it sets the request settings
+        # (effort, cache TTLs, the tool-name map) that achat and astream_chat
+        # read. Skipping it left a Bedrock client without them, so every
+        # request failed with AttributeError. Only the SDK client differs,
+        # through _create_sdk_client.
+        self._bedrock_client_args = {
+            "aws_access_key": aws_access_key_id,
+            "aws_secret_key": aws_secret_access_key,
+            "aws_region": region_name,
+            "aws_session_token": aws_session_token,
+        }
+        super().__init__(model=model, api_key=None, **kwargs)
         self.provider_name = "bedrock"
-        self._tool_name_mapping = {}
+
+    def _create_sdk_client(self, api_key: Optional[str]) -> AsyncAnthropicBedrock:
+        # The credentials are kept only until the SDK client holds them.
+        client_args, self._bedrock_client_args = self._bedrock_client_args, None
+        if client_args is None:
+            raise RuntimeError("BedrockClient builds its SDK client once, in __init__")
+        return AsyncAnthropicBedrock(**client_args)
 
     def _supports_structured_outputs(self) -> bool:
         """

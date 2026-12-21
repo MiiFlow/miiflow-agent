@@ -1,12 +1,14 @@
 """Anthropic provider implementation."""
 
 import asyncio
+import functools
 import json
 import re
 import logging
 from typing import TYPE_CHECKING, Any, AsyncIterator, Dict, List, Optional
 
 import anthropic
+import httpx
 from tenacity import retry, retry_if_exception, stop_after_attempt, wait_exponential
 
 from ..core.client import ChatResponse, ModelClient
@@ -95,19 +97,25 @@ class AnthropicClient(ModelClient):
             raise ValueError("conversation_cache_ttl='1h' requires cache_ttl='1h'")
         self.conversation_cache_ttl: Optional[str] = conversation_cache_ttl
         super().__init__(model=model, api_key=api_key, **kwargs)
-        from .sdk_client_cache import get_or_create_sdk_client
-
-        # Reuse the SDK client (and its warm TLS connection pool) across
-        # turns — see sdk_client_cache. AnthropicClient itself stays per-turn.
-        self.client = get_or_create_sdk_client(
-            "anthropic", api_key, lambda: anthropic.AsyncAnthropic(api_key=api_key)
-        )
+        self.client = self._create_sdk_client(api_key)
         self.provider_name = "anthropic"
         self._tool_name_mapping: Dict[str, str] = {}
 
         # Stream normalizer for unified streaming handling
         # Note: Pass instance-level mapping for tool name restoration
         self._stream_normalizer = AnthropicStreamNormalizer(self._tool_name_mapping)
+
+    def _create_sdk_client(self, api_key: Optional[str]):
+        """The SDK client requests go through. A subclass serving Claude from
+        another platform (Bedrock) overrides this rather than ``__init__``, so
+        the request settings above are set on every client that sends them."""
+        from .sdk_client_cache import get_or_create_sdk_client
+
+        # Reuse the SDK client (and its warm TLS connection pool) across
+        # turns — see sdk_client_cache. AnthropicClient itself stays per-turn.
+        return get_or_create_sdk_client(
+            "anthropic", api_key, lambda: anthropic.AsyncAnthropic(api_key=api_key)
+        )
 
     def _supports_structured_outputs(self) -> bool:
         """Check if the current model supports native structured outputs."""
@@ -965,6 +973,25 @@ class AnthropicClient(ModelClient):
         name = tools[index].get("name")
         return f"{message} [tool {index} = {name}]" if name else message
 
+    def _messages_create(self, use_beta_client: bool):
+        """The SDK's ``messages.create``; the beta client carries native
+        structured outputs and native MCP."""
+        return self.client.beta.messages.create if use_beta_client else self.client.messages.create
+
+    def _nonstreaming_timeout(self) -> httpx.Timeout:
+        """The timeout a non-streaming request names: this client's bound
+        overall, the SDK's own connect timeout kept.
+
+        Without a timeout the SDK picks its own and refuses any non-streaming
+        request whose max_tokens could outlast ten minutes ("Streaming is
+        required…", above ~21,333 tokens), DEFAULT_MAX_TOKENS included. A bare
+        float would also stretch the connect timeout from the SDK's 5 s to the
+        whole bound, so an unreachable endpoint would hang until ``wait_for``
+        fires instead of failing fast into the SDK's retries."""
+        return httpx.Timeout(
+            self.timeout, connect=min(self.timeout, anthropic.DEFAULT_TIMEOUT.connect)
+        )
+
     @staticmethod
     def _is_schema_too_complex_error(error: Exception) -> bool:
         """True if `error` is Anthropic's tool-schema grammar-compilation 400.
@@ -1620,10 +1647,9 @@ class AnthropicClient(ModelClient):
 
             # Use beta client for structured outputs or native MCP
             use_beta_client = use_native_structured_output or use_native_mcp
-            create_fn = (
-                self.client.beta.messages.create
-                if use_beta_client
-                else self.client.messages.create
+            # Bound once so the retry below names the timeout too.
+            create_fn = functools.partial(
+                self._messages_create(use_beta_client), timeout=self._nonstreaming_timeout()
             )
             try:
                 response = await asyncio.wait_for(
@@ -2017,11 +2043,7 @@ class AnthropicClient(ModelClient):
             # Determine which client to use
             # Use beta client for structured outputs or native MCP
             use_beta_client = use_native_structured_output or use_native_mcp
-            create_fn = (
-                self.client.beta.messages.create
-                if use_beta_client
-                else self.client.messages.create
-            )
+            create_fn = self._messages_create(use_beta_client)
             try:
                 stream = await asyncio.wait_for(
                     create_fn(**request_params), timeout=self.timeout

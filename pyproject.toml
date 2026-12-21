@@ -53,6 +53,10 @@ typing-extensions = "^4.8.0"
 groq = { version = "^1.7.0", optional = true }
 google-genai = { version = "^3.0.0", optional = true }
 mistralai = { version = "^1.0.0", optional = true }
+# Claude on Amazon Bedrock (BedrockClient): the Anthropic SDK signs requests
+# with botocore and reads AWS sessions with boto3 (its own `bedrock` extra).
+boto3 = { version = "^1.40.29", optional = true }
+botocore = { version = "^1.40.29", optional = true }
 
 # Optional multimedia dependencies
 # The package uses only open/get_text/get_images/get_pixmap/Matrix/metadata,
@@ -113,6 +117,7 @@ python-dotenv = "^1.2.1"
 groq = ["groq"]
 google = ["google-genai"]
 mistral = ["mistralai"]
+bedrock = ["boto3", "botocore"]
 pdf = ["PyMuPDF"]
 multimedia = ["PyMuPDF", "Pillow"]
 images = ["Pillow"]
@@ -120,7 +125,7 @@ examples = ["yfinance"]
 mcp = ["mcp"]
 agui = ["ag-ui-protocol"]
 observability = ["opentelemetry-api", "opentelemetry-sdk", "opentelemetry-exporter-otlp", "prometheus-client", "openinference-instrumentation", "openinference-instrumentation-openai", "openinference-instrumentation-anthropic", "openinference-instrumentation-google-genai"]
-all = ["groq", "google-genai", "mistralai", "PyMuPDF", "Pillow", "yfinance", "mcp", "ag-ui-protocol", "opentelemetry-api", "opentelemetry-sdk", "opentelemetry-exporter-otlp", "prometheus-client", "openinference-instrumentation", "openinference-instrumentation-openai", "openinference-instrumentation-anthropic", "openinference-instrumentation-google-genai"]
+all = ["groq", "google-genai", "mistralai", "boto3", "botocore", "PyMuPDF", "Pillow", "yfinance", "mcp", "ag-ui-protocol", "opentelemetry-api", "opentelemetry-sdk", "opentelemetry-exporter-otlp", "prometheus-client", "openinference-instrumentation", "openinference-instrumentation-openai", "openinference-instrumentation-anthropic", "openinference-instrumentation-google-genai"]
 
 [build-system]
 requires = ["poetry-core"]

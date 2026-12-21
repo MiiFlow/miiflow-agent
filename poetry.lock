@@ -3647,18 +3647,19 @@ crypto = ["cryptography (>=3.4.0)"]
 
 [[package]]
 name = "pymupdf"
-version = "2.2"
+version = "2.3"
 description = "A high performance Python library for data extraction, analysis, conversion & manipulation of PDF (and other) documents."
 optional = true
 python-versions = ">=3.11"
 groups = ["main"]
 markers = "extra == \"all\" or extra == \"multimedia\" or extra == \"pdf\""
 files = [
-    {file = "pymupdf-2.2-cp311-abi3-macosx_11_0_arm64.whl", hash = "sha256:bc54f498f0b0cb0f8c082c0171705369bcc0b4d9856810704cfdc1e31b7c9013"},
-    {file = "pymupdf-2.2-cp311-abi3-manylinux_2_28_aarch64.whl", hash = "sha256:c682ff3c7a3ee82364409590f970e66a208774564c6bec642c699797351824b7"},
-    {file = "pymupdf-2.2-cp311-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:62f4e616192d86419f94ce59c9de498e5f735c682908488c1305f4acec8b0dc0"},
-    {file = "pymupdf-2.2-cp311-abi3-win_amd64.whl", hash = "sha256:c22e081d07d4b5596ca11c4fda6c8a6bd882205cebe956e063796672374a5e76"},
-    {file = "pymupdf-2.2.tar.gz", hash = "sha256:593ad37f814496e359dea5c4d7532856842988bf35320cb3e25d03e9438ae236"},
+    {file = "pymupdf-2.3-cp311-abi3-macosx_11_0_arm64.whl", hash = "sha256:95bab182464023035ad5cefa78b467fa53c296161e928c278645f0badc12bfae"},
+    {file = "pymupdf-2.3-cp311-abi3-manylinux_2_28_aarch64.whl", hash = "sha256:5044773c007da38aa8060570145ce93623fcf332fc63cf3dc3484b3d30570d67"},
+    {file = "pymupdf-2.3-cp311-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:2750f14124e11712b714b13a1c51ed6c501901749179587f460149c0ff3f6e22"},
+    {file = "pymupdf-2.3-cp311-abi3-win_amd64.whl", hash = "sha256:d6c767516bfe00c9b36edbd6f699f8a49638a1504bfeb07b46e248de15513bec"},
+    {file = "pymupdf-2.3-cp311-abi3-win_arm64.whl", hash = "sha256:502d97177cac9e5d65c69d0b299c1fe7cbfef56473ff5cf12d27fb10237d5f9f"},
+    {file = "pymupdf-2.3.tar.gz", hash = "sha256:607f9569ee023828625fe97fe3e2529a111a9e82841b33f3398acfa742cfca87"},
 ]
 
 [package.dependencies]
@@ -3666,42 +3667,42 @@ networkx = "*"
 numpy = "*"
 onnxruntime = "*"
 psutil = "*"
-pymupdf-layout = "2.2"
-pymupdf4llm = "2.2"
+pymupdf-layout = "2.3"
+pymupdf4llm = "2.3"
 pyyaml = "*"
 tabulate = "*"
 
 [[package]]
 name = "pymupdf-layout"
-version = "2.2"
+version = "2.3"
 description = ""
 optional = true
 python-versions = ">=3.11"
 groups = ["main"]
 markers = "extra == \"all\" or extra == \"multimedia\" or extra == \"pdf\""
 files = [
-    {file = "pymupdf_layout-2.2-py3-none-any.whl", hash = "sha256:098d17df7d7904fe1454a7d605539fd1d9098b876fd881b922fd9f8367245d5c"},
+    {file = "pymupdf_layout-2.3-py3-none-any.whl", hash = "sha256:224f4a876d68bbec91a560c1dd279ee6fa1364353225c67364cb34a6c2229f7d"},
 ]
 
 [package.dependencies]
-pymupdf = "2.2"
-pymupdf4llm = "2.2"
+pymupdf = "2.3"
+pymupdf4llm = "2.3"
 
 [[package]]
 name = "pymupdf4llm"
-version = "2.2"
+version = "2.3"
 description = ""
 optional = true
 python-versions = ">=3.11"
 groups = ["main"]
 markers = "extra == \"all\" or extra == \"multimedia\" or extra == \"pdf\""
 files = [
-    {file = "pymupdf4llm-2.2-py3-none-any.whl", hash = "sha256:0e453094d318c5b21cd86ff328383b217d432b8b5c22869adbea823ea2303c27"},
+    {file = "pymupdf4llm-2.3-py3-none-any.whl", hash = "sha256:aa7d6925e5d0955a6eaaec41c4e8a50248c80fadc9a4ff6a80e16b781f4818e2"},
 ]
 
 [package.dependencies]
-pymupdf = "2.2"
-pymupdf_layout = "2.2"
+pymupdf = "2.3"
+pymupdf_layout = "2.3"
 
 [[package]]
 name = "pytest"

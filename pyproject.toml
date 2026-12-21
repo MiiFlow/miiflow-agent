@@ -80,7 +80,7 @@ ag-ui-protocol = { version = "^1.0.0", optional = true }
 opentelemetry-api = { version = "^1.27.0", optional = true }
 opentelemetry-sdk = { version = "^1.27.0", optional = true }
 opentelemetry-exporter-otlp = { version = "^1.27.0", optional = true }
-prometheus-client = { version = "^0.26.0", optional = true }
+prometheus-client = { version = "^0.27.0", optional = true }
 # arize-phoenix (the Phoenix *server*) is deliberately not an extra. The only
 # code that touches it is launch_local_phoenix(), a dev convenience that
 # imports it lazily and degrades to a warning. Tracing itself exports over

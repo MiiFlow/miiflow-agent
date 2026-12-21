@@ -3141,15 +3141,15 @@ testing = ["coverage", "pytest", "pytest-benchmark"]
 
 [[package]]
 name = "prometheus-client"
-version = "0.26.0"
+version = "0.27.0"
 description = "Python client for the Prometheus monitoring system."
 optional = true
-python-versions = ">=3.9"
+python-versions = ">=3.10"
 groups = ["main"]
 markers = "extra == \"all\" or extra == \"observability\""
 files = [
-    {file = "prometheus_client-0.26.0-py3-none-any.whl", hash = "sha256:fa93d06737aa02bacd05794768508bb97d2fbee28cb3bca04eaae92f0ca953d6"},
-    {file = "prometheus_client-0.26.0.tar.gz", hash = "sha256:04a91bcf94e2cf74a44a1a874d651a2e853ed354b6e822f3b7487751465d5c2b"},
+    {file = "prometheus_client-0.27.0-py3-none-any.whl", hash = "sha256:1698cdc725dec6256cc9e7080217907ac8dd6cc7fa580eefd11af72c9db10b78"},
+    {file = "prometheus_client-0.27.0.tar.gz", hash = "sha256:31d444c2b0ede36066a749b48b81cd7ef7f9243a0b3a8a13834f1dd51ffb78d0"},
 ]
 
 [package.extras]
@@ -4974,4 +4974,4 @@ pdf = ["PyMuPDF"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.11.5,<3.13"
-content-hash = "540ca5927ec55e25c13fb6fba647ed35c68d9d2aba8691d5d9857230b7c4fe0e"
+content-hash = "1c8c317b7f3dc9508b03ce516623d00bf4632399644ae67fc9d2e4cefa0b9667"

@@ -758,6 +758,61 @@ _GPT_PRO_MODELS = {"gpt-5.5-pro", "gpt-5.4-pro"}
 # anthropic.py was read first-party again on this date, for the tenth audit
 # running, so the asymmetry that file's note describes holds unchanged.
 
+# DECEMBER 21, 2026 AUDIT: NOTHING CHANGED IN THIS FILE. No price moved, no
+# model was added and none was removed. GPT-6.3 Astra (December 11, 2026) is
+# still OpenAI's newest and most capable model, ten days on, and still the
+# capability ceiling here; `gpt-6.2-sol` is still the current Sol tier and the
+# recommended default. There is still NO GPT-6.3 Sol, Terra or Luna — the 6.3
+# release covered Astra alone and has not been extended down the tiers in the
+# ten days since — and no GPT-7 has been announced.
+#
+# TWO NON-EVENTS FROM THIS WEEK, both recorded by name so a later audit does not
+# go looking for a missing model or mistake either for a deprecation:
+#   * `gpt-live-1.2` NOW HAS A PUBLISHED RATE CARD and is still deliberately
+#     absent — the rate card is itself the reason. It bills PER MINUTE, reported
+#     at $0.07/min for active audio-plus-video, $0.05/min audio and $0.02/min
+#     standby, replacing gpt-live-1.1. `ModelConfig` carries one per-token
+#     input/output pair and has no minute dimension at all, so an entry could
+#     not express this pricing even approximately, let alone the three-way split
+#     by session state. The December 20 note called it absent for being a
+#     realtime speech model not reached through `chat()`; both reasons hold and
+#     the pricing one is the stronger.
+#   * SELF-SERVE FINE-TUNING JOB SUBMISSION STOPPED ON DECEMBER 15, 2026. No
+#     model id leaves the API because of it and nothing in this catalog is a
+#     fine-tune, so it is not a catalog event — but it is being written up in
+#     places as an OpenAI "deprecation", and an audit that reads one of those
+#     summaries could go hunting for an entry to remove. There is none.
+#
+# THE TWO DATES THIS FILE CARRIES ARE UNCHANGED AND BOTH STILL AHEAD: gpt-4.1
+# and gpt-4.1-mini leave the API on January 14, 2027 (24 days out) and
+# gpt-5.4-nano on April 1, 2027. No new OpenAI shutdown notice landed in the day
+# to December 21.
+#
+# ONE DATE TWO DAYS OUT THAT IS NOT AN API DATE, flagged because the NEXT AUDIT
+# WILL RUN AFTER IT AND WILL MEET THE COVERAGE: gpt-5.6-sol leaves ChatGPT's
+# Chat tab, ChatGPT Work and Codex on DECEMBER 23, 2026. Its entry below already
+# spells out why that is not a reason to delete it — the deprecations page lists
+# no shutdown date for any GPT-5.6 id and OpenAI's own reply on the announcement
+# says the model stays reachable afterwards — and this is the same
+# product-surface-versus-API split as gpt-5.5's October 14, 2026 ChatGPT
+# retirement. Expect write-ups dated December 23-24 calling it "retired". It is
+# not retired from the API, and the trigger to remove the entry remains a dated
+# notice on the deprecations page.
+#
+# BOTH WATCH ITEMS ARE STILL OPEN. No Ultrafast tier for either GPT-6.2 model or
+# for GPT-6.3 Astra (open since November 23), and no source this week says
+# whether `persistent` has become a real `reasoning.effort` value or is still
+# "omit the parameter".
+#
+# SOURCING, DECEMBER 21, 2026: unchanged and still at its worst. Every
+# openai.com host (platform, developers, help, and plain openai.com) fails to
+# resolve from this environment, and both aggregator fallbacks remain gone
+# (openrouter.ai since December 11, artificialanalysis.ai since December 20), so
+# there is no path from here to a first-party or aggregator read of OpenAI's
+# pricing or model pages. Every figure in this file is search-result
+# corroboration. anthropic.py was read first-party again on this date, for the
+# eleventh audit running, so the asymmetry that file's note describes holds.
+
 _GPT41_MODELS = {"gpt-4.1", "gpt-4.1-mini"}
 
 # OpenAI applies a request-wide surcharge once a 1.05M-context GPT-5 model's

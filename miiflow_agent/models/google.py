@@ -867,6 +867,80 @@ _NO_SAMPLING_PARAMS = {
 # wider: do not present a cross-provider price comparison drawn from all three
 # as equally evidenced.
 
+# DECEMBER 21, 2026 AUDIT. NO PRICE MOVED, NOTHING WAS ADDED AND NOTHING WAS
+# REMOVED. Gemini Helium (December 18, 2026) is still the newest text model this
+# catalog carries, three days on; Gemini 4 Carbon is still the capability
+# ceiling and still the only Gemini 4 frontier id; Gemini 4 Neon is still the
+# mid tier and Gemini 4 Hydrogen is still kept, still marked legacy and still
+# carrying no shutdown date on the Gemini API.
+#
+# WHAT THIS AUDIT ADDS IS A NAMED ABSENCE, because it is the first Google model
+# in months that a later audit could plausibly try to catalogue: GEMINI TITANIUM
+# (announced DECEMBER 16, 2026) is a restricted frontier CYBERSECURITY model and
+# is DELIBERATELY NOT CATALOGUED. It is gated behind Fairwind Beacon, a new tier
+# of Google's Fairwind programme, and eligibility is limited to critical
+# infrastructure operators, allied governments and authorized red-team and
+# research providers; Google has said it has no current plans to offer it as a
+# mainstream Gemini model. So it would 403 for every key this catalog serves —
+# exactly the reasoning anthropic.py applies to the Mythos line and this file
+# and openai.py apply to their other cyber-tier models, and the reason this is
+# an absence rather than an omission.
+#   * ITS REPORTED RATES ARE NOT EVIDENCE-GRADE EITHER, which is worth stating
+#     so that a later audit with an access grant does not simply lift them:
+#     $6/$30 per 1M input/output is what the secondary coverage agrees on, but
+#     CNBC reports that Google did not disclose pricing, and Google's developer
+#     pricing page retrieved December 18, 2026 does not list Titanium at all.
+#     Two sources also compare it ("roughly double Gemini 4 Neon", "under a
+#     third of GPT-6 Cyber") rather than quoting a rate card. If access ever
+#     arrives, the rates have to be sourced again from scratch.
+#   * GOOGLE'S OWN PERFORMANCE FIGURES are also Google's own — the 140
+#     previously unknown Chromium vulnerabilities figure is unaudited — so
+#     nothing about this model should be repeated here as measured.
+#
+# THREE FURTHER NON-EVENTS from the week, all absent for the per-modality reason
+# the Live pair established: GEMINI DECISION 2 (around December 15, 2026) is
+# served through the DECISIONS API, not `generateContent` — it is called as
+# `client.decisions.create`, answers typed yes/no, multiple-choice and score
+# questions with probabilities, and is priced $0.10 input against $0 OUTPUT,
+# which is not a shape this schema can hold and not a model `chat()` can reach;
+# GEMINI LIVE 1 and GEMINI LIVE DUPLEX 1 (about December 16, the latter reported
+# at $0.09/min audio) are per-minute realtime speech; and LYRIA 4 is music. None
+# is a text-completion model.
+#
+# THE NEAREST API DATE IN ANY OF THE THREE CATALOG FILES IS STILL THIS FILE'S, AND
+# IT IS NOW ELEVEN DAYS OUT — "API date" meaning one that moves a rate or removes
+# an id, which is the only sense these notes ever use. openai.py carries a NEARER
+# PRODUCT-SURFACE date that is not one of those (gpt-5.6-sol leaves ChatGPT on
+# December 23, 2026, changing no catalog entry), so an auditor reading this file
+# alone should not conclude nothing happens before January. On JANUARY 1, 2027 the
+# introductory rates on
+# `gemini-3.8-flash` and `gemini-3.6-flash` double from $0.75/$3.75 to
+# $1.50/$7.50, with cached input going $0.075 to $0.15. That is a DATED,
+# PUBLISHED increase with both rates stated in advance, so the hints move ON the
+# date — act on it the way Carbon's December 1 step-up was acted on, and NOT the
+# way gpt-5.6-sol's lapsed promotional floor was (a floor lapsing is not a price
+# change; a published step-up is). It must NOT be applied to Helium, Hydrogen or
+# Neon, whose rates are standard with no introductory period. An audit running
+# in the first days of January that forgets this will under-bill both Flash
+# entries by half.
+#
+# ONE DEPRECATION THAT IS NOT OURS: `gemini-2.5-pro` is reported deprecated with
+# requests routing to 3.8 Flash and billing at 3.8 Flash rates from December 1,
+# 2026. It has never been catalogued here, so there is nothing to remove — and
+# note that if that routing is real, traffic arriving on the 2.5 Pro id will
+# start billing at the DOUBLED Flash rate on January 1 along with everything
+# else routed there.
+#
+# SOURCING, DECEMBER 21, 2026: unchanged from the December 20 audit and still
+# the weakest of the three files. ai.google.dev, aistudio.google.com and
+# docs.cloud.google.com all fail to resolve from this environment;
+# cloud.google.com resolves but 301s its Vertex docs paths to the blocked host,
+# so the rate table earlier audits read is still out of reach; openrouter.ai and
+# artificialanalysis.ai are both gone. Every figure in this file remains
+# multi-source search-result corroboration, with Helium's 65,536 output cap
+# still the weakest number in it. anthropic.py was read first-party again on
+# this date, so the three-way asymmetry holds.
+
 GOOGLE_MODELS: Dict[str, ModelConfig] = {
     "gemini-helium": ModelConfig(
         model_identifier="models/gemini-helium",

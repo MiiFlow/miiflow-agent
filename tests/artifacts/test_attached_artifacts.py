@@ -200,3 +200,10 @@ async def test_no_hook_leaves_the_result_as_it_was():
     )
     assert blocks == []
     assert "[ARTIFACT:" in observation
+
+
+def test_a_host_may_say_what_its_artifact_is_itself():
+    """A web page is no rendered file and has its own tools: the default words
+    would send the model to edit_artifact."""
+    said = format_artifact_observation({"id": "a-1", "kind": "page", "metadata": {"observation": "Page made."}})
+    assert said == "[ARTIFACT:a-1] Page made."

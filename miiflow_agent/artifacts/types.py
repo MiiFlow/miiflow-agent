@@ -165,6 +165,11 @@ def format_artifact_observation(artifact_data: Dict[str, Any]) -> str:
             "get_artifact and edit_artifact do not apply — to change it, change "
             "its source and produce it again."
         )
+    # A host whose artifact is neither a rendered file nor revised through
+    # edit_artifact (a web page with its own tools) says so itself.
+    said = (artifact_data.get("metadata") or {}).get("observation")
+    if isinstance(said, str) and said:
+        return f"[ARTIFACT:{art_id}] {said}"
     page_count = (artifact_data.get("metadata") or {}).get("page_count")
     # What came out, so the answer describes the file the person got: the
     # render used to happen after the answer was written, and a 3-page PDF

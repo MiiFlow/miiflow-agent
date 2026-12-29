@@ -623,6 +623,61 @@ from .base import ModelConfig, ParameterConfig, ParameterType
 # nearest API date in any of the three files is still January 1, 2027, eleven
 # days out, where google.py's 3.8 Flash and 3.6 Flash double.
 
+# THE DECEMBER 28, 2026 AUDIT CHANGED NOTHING IN THIS FILE, and that is the
+# expected outcome one week after a release rather than a thin result: the
+# December 21 pair (Opus 5.6, Sonnet 5.6) is already catalogued, and every
+# number below was re-read off platform.claude.com this run and matched the
+# entry it is written into on all five columns, for all fifteen models. No
+# price moved, no context window or output cap moved, no capability flag
+# changed and no model was added or removed.
+#
+# WHAT THE WEEK ACTUALLY HELD, recorded so a later audit does not re-derive it:
+# Anthropic shipped no model between December 22 and 28. The only first-party
+# news in the window is the Claude 3D Builds artifact type and a December 21
+# policy post, neither of which is an API model. Anthropic's own newsroom and
+# the models overview both still name Opus 5.6 as the model to start with and
+# Fable 5.2 as the reach-for tier, exactly as the entries below say.
+#
+# NOTHING WAS REMOVED AND THE LIFECYCLE TABLE MOVED ONLY BY THE CALENDAR.
+# Deprecation history's most recent entry is STILL 2026-11-23 (Opus 4.5,
+# retiring January 22, 2027, not carried here), so the December 21 release
+# added no deprecation — a new model shipping is not a deprecation event.
+# Every model this catalog carries is still listed Active, Haiku 4.5 included,
+# now SEVENTY-FOUR days past its own October 15, 2026 floor with no
+# deprecation date and no retirement date. That floor is the long-running
+# example this file uses for "a retirement floor is not a date at all"; it
+# lapsed in October, it is not news this week, and it is still not grounds to
+# delete the entry. Anthropic commits to 60 days' notice before retiring a
+# publicly released model, so the earliest real retirement remains roughly 60
+# days after a notice that has not been sent. Opus 5.5 and Sonnet 5.5 were NOT
+# removed and must not be: both are Active with September 2027 floors, both are
+# the server-side refusal fallback for their successor, and each is still the
+# only model that can do something its successor cannot (ZDR for Opus 5.5,
+# thinking-off for Sonnet 5.5). THE ONE REAL DEADLINE THIS CATALOG FACES is
+# claude-opus-4-5, retiring JANUARY 22, 2027, twenty-five days out — and it is
+# already absent from this file, so there is nothing to do for it.
+#
+# THE PARAMETER CONTRACT WAS RE-CHECKED AGAINST THE SDK PIN AND IS STILL RIGHT.
+# pyproject still pins `anthropic = ">=0.120.2,<0.126.0"`, so the SDK still
+# sends API version 2023-06-01 and the per-model `supports_temperature` rule
+# below is exactly correct; the deprecations page's parameter table still shows
+# temperature/top_p/top_k as REMOVED in version 2026-10-21 only. The warning
+# above `_NO_TEMPERATURE_MODELS` therefore stands unchanged and un-acted-on,
+# and the three models still declaring supports_temperature=True (Opus 4.6,
+# Sonnet 4.6, Haiku 4.5) are still the ones a pin bump would break.
+#
+# SOURCING, DECEMBER 28, 2026: unchanged, thirteenth consecutive first-party
+# audit. platform.claude.com readable (docs.claude.com 302s to it; follow the
+# redirect). Every openai.com host (platform, developers, plain) and every
+# Google host (ai.google.dev, aistudio.google.com, docs.cloud.google.com) still
+# fail to resolve, and both aggregator fallbacks remain gone, so the OpenAI and
+# Google catalogs are again carried on search-result corroboration while every
+# number in this file was read off the vendor's page. Do not present a
+# cross-provider price comparison drawn from all three as equally evidenced.
+# THE NEAREST API DATE IN ANY OF THE THREE FILES IS NOW FOUR DAYS OUT:
+# January 1, 2027, where google.py's 3.8 Flash and 3.6 Flash both double. The
+# audit that runs after that date MUST apply it; this one correctly did not.
+
 ANTHROPIC_MODELS: Dict[str, ModelConfig] = {
     # Ordered newest-first on purpose: `_resolve_model_name`'s third tier is a
     # SUBSTRING match, and "claude-fable-5" is a substring of every Fable 5.1

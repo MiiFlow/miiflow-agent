@@ -941,6 +941,107 @@ _NO_SAMPLING_PARAMS = {
 # still the weakest number in it. anthropic.py was read first-party again on
 # this date, so the three-way asymmetry holds.
 
+# DECEMBER 28, 2026 AUDIT. NO PRICE MOVED, NOTHING WAS ADDED AND NOTHING WAS
+# REMOVED, BUT ONE DESCRIPTION WAS CORRECTED AND IT WAS A DANGLING SUCCESSOR
+# POINTER — the kind of drift that survives precisely because the numbers
+# around it stay right. gemini-3.1-pro told its reader that "new work belongs
+# on Argon" and named Gemini 4 Argon as its successor. Google DEPRECATED that
+# id on December 3, 2026 and has ROUTED IT TO GEMINI 4 CARBON SINCE DECEMBER
+# 15, 2026 — facts this very file already recorded in `_ROUTED_MODEL_IDS` and
+# in the Helium and Hydrogen entries, which is what makes the miss instructive:
+# the file knew, and this entry did not. So since December 3 the Pro entry has
+# been pointing migrations at an id that no longer resolves to a model of its
+# own, and the three audits since then each read past it. The entry now names
+# Carbon.
+#
+# TWO THINGS THE FIX DELIBERATELY DID NOT CHANGE, because an audit re-reading
+# it will be tempted to. First, the PRICE COMPARISON is untouched and still
+# correct, since Argon routed at Carbon's rates and the two shared a rate card:
+# Carbon is $4/$20 against this model's $2/$12 UP TO 200K. READ THAT AS TIERED,
+# NOT FLAT — above 200K this model steps to $4/$18, so Carbon's input is EQUAL
+# there rather than dearer and only its output stays above. "Carbon is dearer on
+# both columns" holds only below 200K; the entry's own prose says so, and this
+# note must not be quoted as the flat version in a >200K cost estimate. Second,
+# the DATE of that reversal stays DECEMBER 1, 2026, when the frontier tier's
+# introductory $2/$10 ended — it is NOT December 15 and must not be re-dated to
+# the routing date.
+#
+# ONE MIGRATION GOTCHA WAS RE-POINTED AND TWO ARE NEW, and the distinction
+# matters because a later audit must not read the new two as already-evidenced.
+# The old text carried exactly one — `thinking_budget` 400s rather than being
+# ignored — which Carbon inherited from Argon and which was simply re-pointed.
+# The two added here were derived from THIS FILE'S OWN CONFIG this run, not from
+# a provider page: max output DROPS from 65,536 to 32,768 on a plain
+# non-streaming Carbon request, and the THINKING DEFAULT drops from `high` to
+# `medium`. NOTE WHAT THE FIX DELIBERATELY DOES NOT CLAIM, because an earlier
+# draft of this note got it backwards: `_THINKING_LEVELS_BY_MODEL` gives 3.1 Pro
+# and Carbon the SAME LOW/MEDIUM/HIGH scale and both 400 on `minimal` and
+# `xhigh`, so an effort sweep PORTS UNCHANGED between them and only the
+# omitted-level default moves. The draft asserted the scale did not port; it
+# does, and the real cost signal is that a request omitting the level thinks
+# less — and bills fewer output tokens — once repointed at Carbon.
+#
+# THE DESCRIPTION DELIBERATELY CARRIES NONE OF THE ABOVE, and that is this
+# file's own rule rather than a style preference: the note at the top of this
+# file (see the Argon leaderboard paragraph) says a `description` renders in the
+# model picker, where "a user choosing a model needs to know which one to pick,
+# not how this catalog reasons about an id". A first draft of the rewrite broke
+# that rule and Devin's review caught it — it named `_ROUTED_MODEL_IDS` twice,
+# said "the successor this entry used to name", and instructed a future audit
+# not to re-date the reversal, growing the rendered tooltip from 1,429 to 2,587
+# characters. Those four facts live HERE now and the description is back to
+# user-facing copy at 1,850 characters. So, recorded for the next audit rather
+# than for a user: `gemini-4-argon` is absent from GOOGLE_MODELS but present in
+# `_ROUTED_MODEL_IDS` and `_NO_SAMPLING_PARAMS`, the id is STILL CALLABLE and is
+# answered by Carbon at Carbon's rates (it simply names no distinct model), and
+# the December 1 reversal date must not be re-dated to the December 15 routing
+# date.
+#
+# ONE COST CLAIM WAS WRONG IN BOTH DRAFTS AND IS NOW FIXED, found by the same
+# review: "it is the cheaper model at every prompt size" does not survive a
+# cache-heavy prompt. Above 200K this entry's cache reads are $0.40 against
+# Carbon's $0.20 while the two INPUT rates are equal at $4, so Carbon can be
+# cheaper there — 900K cached plus 100K fresh input with 10K output is $0.94
+# here against $0.78 on Carbon, and only output ($18 against $20) still favours
+# this entry. The description now states the crossover instead of a blanket
+# "cheaper". AN AUDIT COMPARING ANY TWO ENTRIES IN THIS FILE SHOULD CHECK ALL
+# THREE RATES, not just input and output: this is the second time a Gemini
+# comparison here has been written from the headline pair alone.
+#
+# NO NEW GEMINI MODEL IN THE WINDOW. Gemini Helium (December 18, 2026) is still
+# Google's newest text model and was already catalogued at the December 20
+# audit; nothing shipped December 22-28. Two December releases that are NOT
+# ours and should not be mistaken for missed models at a later audit: Gemini 4
+# Live (December 2) and Gemini Live 1 (December 16) are both Live API ids, the
+# realtime/voice surface, not the generateContent text catalogue this file
+# serves — and the Helium entry already records that bidirectional voice is
+# unsupported on `gemini-helium`, which is the same boundary seen from the
+# other side.
+#
+# THE JANUARY 1, 2027 FLASH STEP-UP IS NOW FOUR DAYS OUT AND THIS AUDIT
+# CORRECTLY DID NOT APPLY IT. gemini-3.8-flash and gemini-3.6-flash both double
+# from $0.75/$3.75 with $0.075 cache reads to $1.50/$7.50 with $0.15 on that
+# date; the hints below still carry the introductory rates, which is right for
+# every request billed through December 31, 2026. THIS IS THE LAST AUDIT THAT
+# MAY LEAVE THEM ALONE. The next audit to run on or after January 1 MUST raise
+# all six figures, and an audit that runs after the date and changes nothing
+# there leaves every affected request billing at HALF its real cost. Act on it
+# the way the Carbon step-up was acted on, not the way gpt-5.6-sol's lapsed
+# promotional floor was: this is a DATED, PUBLISHED increase with both rates
+# stated in advance, so the hints move on the date. The step-up must NOT touch
+# gemini-helium, gemini-4-hydrogen or gemini-4-neon, whose $1.50/$7.50 is a
+# STANDARD rate that merely collides with the number 3.8 Flash arrives at.
+#
+# SOURCING, DECEMBER 28, 2026: unchanged and still the weakest of the three
+# files. ai.google.dev, aistudio.google.com and docs.cloud.google.com all fail
+# DNS resolution from this environment, re-confirmed this run; cloud.google.com
+# resolves but 301s its docs paths to the blocked host, so the Vertex rate table
+# is still out of reach, and both aggregator fallbacks (openrouter.ai,
+# artificialanalysis.ai) remain gone. NO FIGURE IN THIS FILE WAS READ OFF A
+# GOOGLE PAGE THIS RUN; every number is multi-source search corroboration, with
+# Helium's 65,536 output cap still the weakest of them. anthropic.py was read
+# first-party again on this date, so the three-way asymmetry holds.
+
 GOOGLE_MODELS: Dict[str, ModelConfig] = {
     "gemini-helium": ModelConfig(
         model_identifier="models/gemini-helium",
@@ -1106,7 +1207,7 @@ GOOGLE_MODELS: Dict[str, ModelConfig] = {
     "gemini-3.1-pro": ModelConfig(
         model_identifier="models/gemini-3.1-pro",
         name="gemini-3.1-pro",
-        description="Legacy — succeeded by Gemini 4 Argon, which went generally available on October 13, 2026 and is callable with an ordinary paid API key, so the three audits that kept this entry as \"the Pro tier in practice\" are over and new work belongs on Argon. Argon is stronger on every axis, but THE PRICE COMPARISON REVERSES ON DECEMBER 1, 2026 when Argon's introductory rate ends, and from that date this entry has a genuine cost argument it did not have at the last four audits: Argon's standard $4/$20 is ABOVE this model's $2/$12 on BOTH columns for prompts up to 200K, where its introductory $2/$10 undercut it on output. Only above 200K does this model step to $4/$18 and draw level on input — and even there it stays below Argon's $20 output. So Argon is the stronger model and, from December 1, 2026, the more expensive one at every prompt size. Three reasons to keep it pinned: it is the only 2M-context option here, twice Argon's 1M window; it still honours temperature/top_p/top_k, which Argon accepts and ignores; and from December 1, 2026 it is the cheaper model, which it was not before. There is no 3.5 Pro between them — it slipped repeatedly and was never released. GA since May 2026. Tiered pricing: $2/$12 per 1M input/output tokens for prompts up to 200K tokens, rising to $4/$18 above 200K. Migration is not a model-id swap: Argon rejects thinking_budget with a 400 rather than ignoring it, so drop it before switching.",
+        description="Legacy — succeeded by Gemini 4 Carbon, which is the stronger model and where new work belongs. Three reasons to pick this one anyway: it is the ONLY 2M-CONTEXT option here, twice Carbon's 1M window; it still HONOURS temperature/top_p/top_k, which Carbon accepts and silently ignores; and on an ordinary prompt it is cheaper. Tiered pricing: $2/$12 per 1M input/output tokens for prompts up to 200K tokens, rising to $4/$18 above 200K, with cache reads $0.20 below the line and $0.40 above it. COST AGAINST CARBON IS NOT ONE-WAY, so cost it on the prompt shape rather than the headline: Carbon's flat $4/$20 is above this model on both columns up to 200K, but above 200K the two input rates are EQUAL ($4) and Carbon's cache reads are HALF this model's ($0.20 against $0.40), so a CACHE-HEAVY prompt over 200K can cost MORE here than on Carbon — 900K cached plus 100K fresh input with 10K output is $0.94 here against $0.78 there. Only output ($18 against $20) still favours this entry at that size. There is no 3.5 Pro between them — it slipped repeatedly and was never released. GA since May 2026, and Google has published NO shutdown date for this id on the Gemini API, so nothing here expires. MIGRATING TO CARBON IS NOT A MODEL-ID SWAP and three things change: `thinking_budget` is a hard 400 across Gemini 4 rather than ignored, so drop it before switching; the thinking scale is IDENTICAL (both LOW/MEDIUM/HIGH, both 400 on `minimal` and `xhigh`) so an effort sweep ports unchanged, but the default moves from `high` here to `medium` on Carbon, so a request that OMITS the level thinks less and bills fewer output tokens after the switch — set it explicitly to hold the old behaviour; and max output DROPS from 65,536 here to 32,768 on a plain non-streaming Carbon request, which is the path this client's `chat()` takes.",
         support_images=True,
         support_files=True,
         support_streaming=True,

@@ -870,6 +870,76 @@ _UNSUPPORTED_REQUEST_PARAMS: Dict[str, frozenset[str]] = {
 }
 
 
+# DECEMBER 28, 2026 AUDIT: NOTHING CHANGED IN THIS FILE. No price moved, no
+# context window or output cap moved, no parameter map changed, and no model
+# was added or removed. gpt-6.3-astra (December 11, 2026) is still OpenAI's
+# newest and most capable model at $8/$40 with $0.40 cached input, re-confirmed
+# across independent write-ups this run, so the capability-ceiling claim in its
+# entry is still true seventeen days on and the "newest" wording needs no edit.
+#
+# TWO MODELS SHIPPED IN THE WINDOW AND NEITHER IS CATALOGUABLE, which is the
+# whole substance of this audit. OpenAI released both on DECEMBER 21, 2026 —
+# the same day Anthropic shipped Opus 5.6 and Sonnet 5.6, which is why the
+# week's coverage is dense — and the reason each is excluded is ACCESS, not
+# recency, so a later audit must not read "released a week ago" as "add it
+# next time". Neither is reachable with an ordinary API key, and this file
+# catalogues only what an ordinary key can call:
+#
+#   * GPT-6.2 CYBER went GA for approved organizations on December 21, 2026.
+#     This id was already tracked here as announced on December 2, 2026 with
+#     early access (see the note above), so December 21 moved it from early
+#     access to GA for the SAME gated population rather than opening it up:
+#     access still needs Daybreak Red membership and OpenAI's security
+#     approval, and the changelog entry describes it as investigating
+#     vulnerabilities in code and binaries and verifying patches through the
+#     Responses API. It is the same exclusion ground as anthropic.py's Mythos
+#     twins — a verification-gated sibling of a catalogued tier — and the same
+#     answer: stay out until an ordinary key can call it.
+#
+#   * GPT-ADA is NEW TO THIS FILE and is the first model of OpenAI's "Voyager"
+#     programme, announced December 21, 2026. It is restricted to Voyager
+#     partners, has no published rate card and no model-page specs, so there is
+#     nothing to catalogue even if access were open. Recorded here by name so
+#     the next audit recognises it as already-assessed rather than a missed
+#     release; re-check it only if OpenAI publishes general availability and a
+#     price. Note the name breaks the family pattern entirely — no Astra / Sol
+#     / Terra / Luna tier word and no version number — so it is not a variant
+#     of anything below.
+#
+# ONE MORE RELEASE, ALSO NOT OURS: gpt-live-1.2 (December 18, 2026) adds video
+# and ten voices to the Live API. That is the realtime/streaming-voice surface,
+# not the chat-completions text catalogue this file serves, and no entry here
+# has ever carried a Live id.
+#
+# THE DECEMBER 23, 2026 CHATGPT RETIREMENT HAS NOW PASSED AND CHANGED NOTHING
+# HERE, exactly as the three audits before it said it would. OpenAI's November
+# 23, 2026 notice removed GPT-5.6 Sol from ChatGPT's Chat tab and GPT-5.6 Sol
+# and Terra from ChatGPT Work and Codex on that date. The date is five days
+# gone, both entries below stay, and the API deprecations page still lists NO
+# shutdown date for ANY GPT-5.6 id. DO NOT DELETE EITHER ENTRY OVER THIS — a
+# product-surface retirement is not an API retirement, the same split as
+# gpt-5.5's October 14, 2026 ChatGPT removal, and that id is still callable
+# today. An audit tempted to prune the GPT-5.6 tier now that the date has
+# passed would break pinned workloads that still resolve.
+#
+# THE NEXT REAL API DATE IN THIS FILE IS JANUARY 14, 2027, seventeen days out,
+# when gpt-4.1 and gpt-4.1-mini are removed from the API under the October 14,
+# 2026 GPT-4 series notice (replacement gpt-6-luna). Both entries already carry
+# the date and are marked DEPRECATED; the audit that runs after it should
+# delete them and clear them from `_GPT41_MODELS` and every parameter map.
+# gpt-5.4-nano follows on April 1, 2027 and gpt-5.4 on April 14, 2027.
+#
+# SOURCING, DECEMBER 28, 2026: unchanged and still at its worst. Every
+# openai.com host — platform.openai.com, developers.openai.com and plain
+# openai.com — fails DNS resolution from this environment, re-confirmed this
+# run, and both aggregator fallbacks earlier audits used (openrouter.ai,
+# artificialanalysis.ai) remain unresolvable too. So NOT ONE FIGURE IN THIS
+# FILE WAS READ OFF AN OPENAI PAGE THIS RUN; every number is multi-source
+# search corroboration of OpenAI's pricing and changelog as quoted by third
+# parties. anthropic.py was read first-party again on this date, so the
+# three-way asymmetry holds and a cross-provider comparison drawn from all
+# three files must not be presented as equally evidenced.
+
 OPENAI_MODELS: Dict[str, ModelConfig] = {
     # Ordered newest-release-first. Unlike the Anthropic catalog, order here is
     # presentational only: every lookup goes through `_matches_model_family`,

@@ -100,6 +100,7 @@ Requires **Python 3.11.5–3.12**.
 |---|---|
 | `google` | Gemini (`google-genai`) |
 | `groq`, `mistral` | Those providers' SDKs |
+| `bedrock` | `boto3` and `botocore`, required for Claude on Amazon Bedrock |
 | `mcp` | Client-side MCP servers |
 | `images` | Pillow — **install this if you send images**; they are validated before upload |
 | `pdf`, `multimedia` | PDF text extraction (PyMuPDF), plus Pillow |

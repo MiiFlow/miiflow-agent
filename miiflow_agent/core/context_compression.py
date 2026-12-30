@@ -427,6 +427,8 @@ class ContextCompressor:
             "_formatted_tools": [],
             "mcp_servers": None,
             "thinking_disabled": True,
+            # The transcript being summarised is not sent again.
+            "cache_writes": False,
         }
         with agent_span(
             "context.compaction",

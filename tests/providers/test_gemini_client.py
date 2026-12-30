@@ -945,3 +945,69 @@ class TestGeminiNativePdfBlocks:
 
         assert len(converted[0]["parts"]) == 1
         assert "Redirect URL security check failed" in converted[0]["parts"][0]["text"]
+
+
+class TestCacheWriteOptOut:
+    """`cache_writes=False` sends `cacheControl`, but only where writes are billed."""
+
+    @pytest.fixture
+    def messages(self):
+        return [Message(role=MessageRole.USER, content="Hello")]
+
+    @pytest.mark.parametrize(
+        "model", ["gemini-4-hydrogen", "models/gemini-4-neon", "gemini-4-carbon", "gemini-helium"]
+    )
+    def test_opting_out_turns_cache_writes_off(self, messages, model):
+        body = _capture_post_body(_gemini(model=model), messages, cache_writes=False)
+        # Top level of the request, not inside generationConfig.
+        assert body["cacheControl"] == {"mode": "OFF"}
+        assert "cacheControl" not in body["generationConfig"]
+
+    def test_caching_stays_on_by_default(self, messages):
+        # Agent loops resend their prefix, and one 0.05x read repays the write.
+        client = _gemini(model="gemini-4-neon")
+        assert "cacheControl" not in _capture_post_body(client, messages)
+        assert "cacheControl" not in _capture_post_body(client, messages, cache_writes=True)
+
+    @pytest.mark.parametrize("model", ["gemini-3.8-flash", "gemini-3.1-pro", "not-in-catalog"])
+    def test_models_with_free_writes_are_not_sent_the_field(self, messages, model):
+        body = _capture_post_body(_gemini(model=model), messages, cache_writes=False)
+        assert "cacheControl" not in body
+
+    @pytest.mark.asyncio
+    async def test_streaming_sends_the_same_opt_out(self, messages):
+        client = _gemini(model="gemini-4-neon")
+        with patch.object(
+            client, "_build_rest_request_body", wraps=client._build_rest_request_body
+        ) as build, patch("httpx.AsyncClient", side_effect=RuntimeError("stop before the network")):
+            with pytest.raises(Exception, match="stop before the network"):
+                async for _ in client.astream_chat(messages, cache_writes=False):
+                    pass
+        assert build.call_args.kwargs["cache_control"] == {"mode": "OFF"}
+
+    @pytest.mark.asyncio
+    async def test_the_opt_out_reaches_the_wire_through_llm_client(self):
+        from miiflow_agent.core.client import LLMClient
+
+        http = AsyncMock()
+        http.__aenter__.return_value = http
+        http.post.return_value = _mock_httpx_response(_make_rest_response(text="ok"))
+        with patch("httpx.AsyncClient", return_value=http):
+            await LLMClient(_gemini(model="gemini-4-hydrogen")).achat(
+                [{"role": "user", "content": "Hello"}], cache_writes=False
+            )
+        assert http.post.call_args.kwargs["json"]["cacheControl"] == {"mode": "OFF"}
+
+    def test_llm_client_passes_it_to_gemini_only(self):
+        from miiflow_agent.core.client import LLMClient
+
+        kwargs = {"cache_writes": False}
+        LLMClient(_gemini(model="gemini-4-neon"))._strip_control_kwargs(kwargs)
+        assert kwargs == {"cache_writes": False}
+
+        for provider in ("openai", "anthropic", "mistral"):
+            other = MagicMock()
+            other.provider_name = provider
+            kwargs = {"cache_writes": False}
+            LLMClient(other)._strip_control_kwargs(kwargs)
+            assert kwargs == {}, provider

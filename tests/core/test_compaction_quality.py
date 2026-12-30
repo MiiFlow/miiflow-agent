@@ -145,6 +145,7 @@ class TestHandoffSummary:
         assert call["_formatted_tools"] == []
         assert call["mcp_servers"] is None
         assert call["thinking_disabled"] is True
+        assert call["cache_writes"] is False
 
         # The note lands in a marker that frames it as established work.
         note_msg = next(

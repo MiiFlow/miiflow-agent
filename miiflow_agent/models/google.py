@@ -1067,6 +1067,7 @@ GOOGLE_MODELS: Dict[str, ModelConfig] = {
         input_cost_hint=1.50,
         output_cost_hint=7.50,
         cache_read_cost_hint=0.075,  # 0.05x input — the Gemini 4 ratio, kept
+        cache_write_cost_hint=1.875,  # 1.25x input, from January 12, 2027
     ),
     "gemini-4-carbon": ModelConfig(
         model_identifier="models/gemini-4-carbon",
@@ -1095,6 +1096,7 @@ GOOGLE_MODELS: Dict[str, ModelConfig] = {
         input_cost_hint=4.0,
         output_cost_hint=20.0,
         cache_read_cost_hint=0.20,  # 0.05x input; $0.10 through November 30, 2026
+        cache_write_cost_hint=5.0,  # 1.25x input, from January 12, 2027
     ),
     "gemini-4-neon": ModelConfig(
         model_identifier="models/gemini-4-neon",
@@ -1123,6 +1125,7 @@ GOOGLE_MODELS: Dict[str, ModelConfig] = {
         # doubles that dated rate must leave this entry alone — the audit that
         # applied Carbon's step-up did, and so did the one that confirmed it.
         cache_read_cost_hint=0.15,
+        cache_write_cost_hint=3.75,  # 1.25x input, from January 12, 2027
     ),
     "gemini-4-hydrogen": ModelConfig(
         model_identifier="models/gemini-4-hydrogen",
@@ -1146,6 +1149,7 @@ GOOGLE_MODELS: Dict[str, ModelConfig] = {
         input_cost_hint=1.50,
         output_cost_hint=7.50,
         cache_read_cost_hint=0.075,  # 0.05x input; standard rate, no step-up ever
+        cache_write_cost_hint=1.875,  # 1.25x input, from January 12, 2027
     ),
     "gemini-3.8-flash": ModelConfig(
         model_identifier="models/gemini-3.8-flash",
@@ -1337,6 +1341,23 @@ def get_token_param_name(model: str) -> str:
         The API parameter name to use for max tokens
     """
     return "max_output_tokens"
+
+
+def bills_cache_writes(model: str) -> bool:
+    """Whether Google charges for writing this model's prompt cache.
+
+    True for the models that declare ``cache_write_cost_hint``: the Gemini 4
+    line and Gemini Helium. Gemini 3 and earlier write for free. The charge
+    starts on January 12, 2027; this answers True before then, because Google
+    accepts the opt-out early and applies it from that date. Any spelling
+    ``_catalog_name`` knows is accepted, routed ids included.
+
+    Google reports no cache-write count (``usageMetadata`` has none), so usage
+    from these models cannot show what was written. The rate is declared for
+    callers who estimate it.
+    """
+    name = _catalog_name(model)
+    return name is not None and GOOGLE_MODELS[name].cache_write_cost_hint > 0
 
 
 def supports_temperature(model: str) -> bool:

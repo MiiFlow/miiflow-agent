@@ -239,6 +239,9 @@ class TokenCount:
           Omitting it makes ``prompt + candidates`` fail to reconcile against
           the total on every thinking model, which reads as a broken estimator
           rather than an unmodelled field.
+
+        Cache writes have no field, although Google bills them on Gemini 4
+        from January 12, 2027, so ``cache_write_tokens`` stays zero.
         """
         if not usage_meta:
             return cls()

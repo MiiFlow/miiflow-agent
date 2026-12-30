@@ -17,6 +17,7 @@ from typing import Any, AsyncIterator, Dict, List, Optional, Tuple
 import httpx
 
 from ..models.google import (
+    bills_cache_writes,
     supports_temperature,
     thinking_level_for,
     thinking_levels,
@@ -277,6 +278,18 @@ class GeminiClient(ModelClient):
             return thinking_level_for(self.model, "none") or self._thinking_level
         return self._thinking_level
 
+    def _request_cache_control(self, kwargs: Dict[str, Any]) -> Optional[Dict[str, str]]:
+        """The `cacheControl` for one request, or None to leave Google's default.
+
+        ``cache_writes=False`` says the prompt will not be sent again, so
+        writing it to the cache only adds the 1.25x write price. Reads of an
+        existing entry still work. Sent only to models whose writes are billed.
+        Popped so it never reaches anything else.
+        """
+        if kwargs.pop("cache_writes", True) or not bills_cache_writes(self.model):
+            return None
+        return {"mode": "OFF"}
+
     # ------------------------------------------------------------------
     # REST API URL builders
     # ------------------------------------------------------------------
@@ -364,6 +377,7 @@ class GeminiClient(ModelClient):
         generation_config: Dict[str, Any],
         tools: Optional[List[Dict[str, Any]]] = None,
         system_instruction: Optional[str] = None,
+        cache_control: Optional[Dict[str, str]] = None,
     ) -> Dict[str, Any]:
         """Build the full REST API request body."""
         rest_contents = _convert_to_rest_format(gemini_messages)
@@ -379,6 +393,8 @@ class GeminiClient(ModelClient):
             body["systemInstruction"] = {
                 "parts": [{"text": system_instruction}]
             }
+        if cache_control:
+            body["cacheControl"] = cache_control
         return body
 
     # ------------------------------------------------------------------
@@ -872,7 +888,11 @@ class GeminiClient(ModelClient):
             )
             rest_tools = self._build_tools_rest(tools) if tools else None
             body = self._build_rest_request_body(
-                gemini_messages, gen_config, rest_tools, system_instruction
+                gemini_messages,
+                gen_config,
+                rest_tools,
+                system_instruction,
+                cache_control=self._request_cache_control(kwargs),
             )
 
             url = self._build_rest_url(streaming=False)
@@ -946,7 +966,11 @@ class GeminiClient(ModelClient):
             )
             rest_tools = self._build_tools_rest(tools) if tools else None
             body = self._build_rest_request_body(
-                gemini_messages, gen_config, rest_tools, system_instruction
+                gemini_messages,
+                gen_config,
+                rest_tools,
+                system_instruction,
+                cache_control=self._request_cache_control(kwargs),
             )
 
             url = self._build_rest_url(streaming=True)

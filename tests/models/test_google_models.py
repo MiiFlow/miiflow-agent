@@ -9,6 +9,7 @@ from miiflow_agent.models.google import (
     GOOGLE_MODELS,
     GOOGLE_PARAMETERS,
     THINKING_LEVELS,
+    bills_cache_writes,
     get_token_param_name,
     supports_temperature,
     thinking_level_for,
@@ -490,3 +491,21 @@ def test_max_output_tokens_map_covers_every_catalogued_model():
     assert_output_cap_map_matches_catalog(
         GOOGLE_MODELS, GOOGLE_PARAMETERS, "max_output_tokens"
     )
+
+
+def test_only_gemini_4_models_bill_cache_writes():
+    # From January 12, 2027 Google charges 1.25x input to write the prompt
+    # cache on the Gemini 4 line. Helium counts as Gemini 4 here: Google lists
+    # it with them. Gemini 3 and earlier keep free writes.
+    billed = {name for name, config in GOOGLE_MODELS.items() if config.cache_write_cost_hint}
+    assert billed == {"gemini-helium", "gemini-4-carbon", "gemini-4-neon", "gemini-4-hydrogen"}
+    for name, config in GOOGLE_MODELS.items():
+        assert bills_cache_writes(name) == (name in billed), name
+        assert bills_cache_writes(config.model_identifier) == (name in billed), name
+        if name in billed:
+            assert config.cache_write_cost_hint == pytest.approx(config.input_cost_hint * 1.25)
+    assert not bills_cache_writes("not-in-catalog")
+    # A routed id is billed as the model that answers it.
+    assert bills_cache_writes("gemini-4-argon")
+    assert bills_cache_writes("gemini-4-neon-preview")
+    assert not bills_cache_writes("gemini-3.7-flash")

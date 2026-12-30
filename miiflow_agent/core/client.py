@@ -401,11 +401,14 @@ class LLMClient:
     # unknown kwargs into its SDK call (Mistral) or its options map (Ollama),
     # so they must be dropped here rather than trusted to be ignored.
     _PROVIDERS_HANDLING_THINKING_DISABLED = frozenset({"anthropic", "bedrock", "gemini"})
+    _PROVIDERS_HANDLING_CACHE_WRITES = frozenset({"gemini"})
 
     def _strip_control_kwargs(self, kwargs: Dict[str, Any]) -> None:
         """Remove control kwargs the bound provider does not understand.
 
         * ``thinking_disabled`` — kept for providers that pop it.
+        * ``cache_writes`` — False when the prompt will not be sent again. Kept
+          for providers that can turn prompt-cache writes off.
         * ``mcp_servers=None`` — the caller's opt-out of registry injection
           (see above) has done its job once we get here; forwarding a literal
           None would reach SDKs that reject unknown keyword arguments.
@@ -416,6 +419,8 @@ class LLMClient:
             and provider not in self._PROVIDERS_HANDLING_THINKING_DISABLED
         ):
             kwargs.pop("thinking_disabled")
+        if provider not in self._PROVIDERS_HANDLING_CACHE_WRITES:
+            kwargs.pop("cache_writes", None)
         if "mcp_servers" in kwargs and kwargs["mcp_servers"] is None:
             kwargs.pop("mcp_servers")
 

@@ -4,6 +4,18 @@ All notable changes to miiflow-agent will be documented here.
 
 ## Unreleased
 
+## [2.3.0] - 2027-01-01
+
+**Gemini 3.8 Flash and Gemini 3.6 Flash cost twice as much from January 1, 2027.** This release updates the catalog to Google's new rates. Upgrade if you estimate or bill costs from it. It also lets you avoid the charge Google adds for Gemini 4 cache writes on January 12, 2027.
+
+### Added
+- **Turn off Gemini cache writes for one request (`providers/gemini_client.py`)**: pass `cache_writes=False` to `achat` or `astream_chat` when a prompt will not be sent again. From January 12, 2027, Google charges 1.25x the input rate to write the cache on Gemini 4 models and Gemini Helium. Existing cache entries can still be read. The default is unchanged, and other models and providers ignore the option.
+- **Gemini cache-write rates (`models/google.py`)**: Gemini Helium and the Gemini 4 models declare `cache_write_cost_hint`, and `bills_cache_writes(model)` says whether a model charges for writes. Google does not report how many tokens were written, so `cache_write_tokens` stays zero for Gemini.
+
+### Changed
+- **Gemini 3.8 Flash and Gemini 3.6 Flash are $1.50/$7.50 per 1M with $0.15 cache reads (`models/google.py`)**, up from the introductory $0.75/$3.75 and $0.075, which ended on December 31, 2026. Halve the new rates to cost traffic from before January 1, 2027. Both now match Gemini Helium and Gemini 4 Hydrogen on input and output and cost twice as much on cache reads, so they are no longer the cheaper choice.
+- **Context compaction no longer writes to the Gemini 4 cache (`core/context_compression.py`)**, because the transcript it summarises is not sent again.
+
 ## [2.2.0] - 2026-12-30
 
 **Gemini Helium, Claude Opus 5.6 and Claude Sonnet 5.6 join the catalog, and two Claude failures are fixed.** Non-streaming Claude calls with the default `max_tokens` and every Bedrock Claude call failed before they were sent; both work again. Nothing is removed. Moving to one of the new models is more than an id change: see the migration notes below.

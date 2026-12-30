@@ -119,7 +119,7 @@ from .core.exceptions import (
     ToolError,
 )
 
-__version__ = "2.2.0"
+__version__ = "2.3.0"
 __author__ = "Miiflow Team"
 
 __all__ = [

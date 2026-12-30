@@ -57,9 +57,9 @@ _CACHE_READ_RATIO_EXCEPTIONS: dict[str, float] = {
     #     above predicted, so the "Gemini 4 reads cache at 5%" reading now has
     #     four independent confirmations rather than three.
     #
-    # Note the collision this test cannot see: Hydrogen's $0.075 cached rate is
-    # the same figure as gemini-3.8-flash's and gemini-3.6-flash's, but it is
-    # 0.05x of Hydrogen's $1.50 input and 0.1x of their $0.75. Identical cache
+    # Note the near-collision with the Flash tier: Hydrogen's $0.075 cached rate is
+    # half of gemini-3.8-flash's and gemini-3.6-flash's $0.15, although all
+    # three have charged $1.50 for input since January 1, 2027. Same input
     # rate, different ratio, different tier.
     #   * gemini-helium — $1.50 input against $0.075 cached, catalogued
     #     December 20, 2026. Hydrogen's numbers exactly, which is why this key
@@ -113,9 +113,10 @@ def test_the_current_flash_models_share_one_price():
         )
         for name in flash
     }
-    # $0.75 / $3.75 / $0.075 introductory through December 31, 2026 — the input
-    # and cache-read halves both double on January 1, 2027.
-    assert prices == {(0.75, 3.75, 0.075)}
+    # Standard rates since January 1, 2027. The introductory $0.75 / $3.75 /
+    # $0.075 ended on December 31, 2026. Pinned so the step-up is not applied
+    # a second time.
+    assert prices == {(1.50, 7.50, 0.15)}
 
 
 def test_flash_models_are_not_carried_at_their_batch_rate():
@@ -124,11 +125,11 @@ def test_flash_models_are_not_carried_at_their_batch_rate():
     # Two audits have already mistaken one for a price cut (the September 30,
     # 2026 audit carried the now-removed gemini-3.5-flash at its batch rate and
     # read it as evidence of a cut that never happened). The Flash tier is the
-    # easiest to get wrong, because its introductory $0.75/$3.75 is itself
-    # within a factor of two of the $1.50/$7.50 it reverts to.
+    # easiest to get wrong, because its batch rate since January 1, 2027 is the
+    # same $0.75/$3.75 that was its introductory standard rate until then.
     for name in ("gemini-3.8-flash", "gemini-3.6-flash"):
         config = GOOGLE_MODELS[name]
-        assert (config.input_cost_hint, config.output_cost_hint) == (0.75, 3.75), name
+        assert (config.input_cost_hint, config.output_cost_hint) == (1.50, 7.50), name
 
 
 def test_auto_routed_model_ids_are_not_in_the_catalog():
@@ -138,7 +139,7 @@ def test_auto_routed_model_ids_are_not_in_the_catalog():
     # ModelConfig promises "this id gets you this model at these rates", which
     # is false for a routed id — gemini-3.5-flash in particular was carried at
     # $1.50/$9.00 with temperature support while actually being served by a
-    # model that bills $0.75/$3.75 and ignores sampling parameters. A routed id
+    # model that billed $0.75/$3.75 and ignores sampling parameters. A routed id
     # is worse to carry than a retired one, which at least fails loudly, so
     # neither may come back without the routing being gone.
     for name in ("gemini-3.7-flash", "gemini-3.5-flash"):
@@ -235,7 +236,7 @@ def test_gemini_4_hydrogen_carries_standard_not_introductory_rates():
     # THE ONE GEMINI 4 MODEL WITH NO SCHEDULED STEP-UP — Neon is the other,
     # catalogued later. Argon and Carbon double on December 1, 2026 (applied
     # at the November 30, 2026 audit, a day ahead) and the 3.x Flash tier
-    # doubles on January 1, 2027; Hydrogen's $1.50/$7.50 is and stays its standard
+    # doubled on January 1, 2027; Hydrogen's $1.50/$7.50 is and stays its standard
     # price. The audit that doubled the dated rates had to leave this entry
     # alone, which is what this test exists to catch — and it did.
     config = GOOGLE_MODELS["gemini-4-hydrogen"]
@@ -256,15 +257,15 @@ def test_gemini_4_hydrogen_allows_twice_the_output_of_carbon():
     assert GOOGLE_MODELS["gemini-4-carbon"].maximum_output_tokens == 32768
 
 
-def test_hydrogen_cache_rate_collides_with_the_flash_tier_at_a_different_ratio():
-    # $0.075 is the cached rate on Hydrogen AND on both 3.x Flash models, but
-    # it is 0.05x of Hydrogen's $1.50 input and 0.1x of their $0.75. The equal
-    # figures are a coincidence of two different tiers, so neither entry may be
-    # "corrected" to match the other.
+def test_hydrogen_and_the_flash_tier_share_token_rates_but_not_the_cache_rate():
+    # Since January 1, 2027 both 3.x Flash models charge Hydrogen's $1.50/$7.50,
+    # but cached input is 0.1x there and 0.05x on Hydrogen: $0.15 against
+    # $0.075. Neither entry may be "corrected" to match the other.
     hydrogen = GOOGLE_MODELS["gemini-4-hydrogen"]
     flash = GOOGLE_MODELS["gemini-3.8-flash"]
-    assert hydrogen.cache_read_cost_hint == flash.cache_read_cost_hint
-    assert hydrogen.input_cost_hint == 2 * flash.input_cost_hint
+    assert hydrogen.input_cost_hint == flash.input_cost_hint
+    assert hydrogen.output_cost_hint == flash.output_cost_hint
+    assert flash.cache_read_cost_hint == 2 * hydrogen.cache_read_cost_hint
 
 
 def test_gemini_helium_matches_hydrogen_on_price_and_succeeds_it():

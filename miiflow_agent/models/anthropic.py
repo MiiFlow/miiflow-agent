@@ -677,6 +677,7 @@ from .base import ModelConfig, ParameterConfig, ParameterType
 # THE NEAREST API DATE IN ANY OF THE THREE FILES IS NOW FOUR DAYS OUT:
 # January 1, 2027, where google.py's 3.8 Flash and 3.6 Flash both double. The
 # audit that runs after that date MUST apply it; this one correctly did not.
+# (Since applied in google.py.)
 
 ANTHROPIC_MODELS: Dict[str, ModelConfig] = {
     # Ordered newest-first on purpose: `_resolve_model_name`'s third tier is a
